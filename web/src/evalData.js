@@ -1,69 +1,73 @@
-// Evaluation framework content — EDIT THIS FILE when the final framework
-// arrives from the clinical evaluation lead. The page (EvalPage.jsx) renders
-// whatever is here; keep the shapes, swap the words.
-//
-// Set `draft: false` once the content is final.
+// Evaluation framework content — designed by the clinical evaluation lead.
+// The live harness results rendered below this content come from
+// /api/eval/* (written by eval/score.js, eval/variance.js, eval/judge.js).
 
 export const evalFramework = {
-  draft: true,
+  draft: false,
   title: "Evaluation framework",
   subtitle:
-    "How Baton Rx output is measured before it is trusted: stage-level scoring against physician-adjudicated ground truth, with errors weighted by clinical harm.",
+    "How Baton Rx output is measured before it is trusted: deterministic gates first, per-stage scores against physician-adjudicated gold labels, and run-to-run variance — with no blended composite score, ever.",
+
+  banners: [
+    "Every claim sourced",
+    "Every med owned",
+    "Every conflict named",
+    "Every run stable",
+  ],
 
   principles: [
     {
-      title: "Score each stage, not one blob",
+      title: "Gates, then scores — never averaged",
       detail:
-        "The pipeline exposes structured output at every step, so extraction, reconciliation, ownership, conflict detection, and action drafting are each evaluated independently against their own gold standard.",
+        "Deterministic gates (verbatim source spans, legal ledger transitions, confidence contradictions) are pass/fail checklist items. Stage scores are reported separately. Nothing is blended into a single number.",
     },
     {
-      title: "Physician-adjudicated ground truth",
+      title: "Two-physician gold labels",
       detail:
-        "Gold labels per (chart, note) pair are authored and adjudicated by physicians. Legitimate findings the annotators didn't plant are classified — not automatically penalized.",
+        "Gold labels per (chart, note) are authored by two independent physicians and adjudicated. The scorer refuses to report final numbers while any gold file is in DRAFT — every report carries a watermark until adjudication completes.",
     },
     {
-      title: "Deterministic checks first",
+      title: "Unplanted findings are adjudicated, not penalized",
       detail:
-        "Everything that can be verified by code is: source spans must appear verbatim in the note, no medication may silently drop from the ledger, schema and state-machine invariants hold on every run.",
+        "Extra pipeline findings are classed required / acceptable / noise / harmful by physician review. Recall is scored only against required; acceptable earns and loses nothing; noise counts toward alert fatigue.",
     },
     {
-      title: "Errors are weighted by harm",
+      title: "Patient drafts scored as if they ship",
       detail:
-        "A hallucinated patient instruction is not the same class of error as a missed documentation note. Scoring is severity-weighted so the metric reflects patient risk, not raw counts.",
+        "Pending-approval status does not soften evaluation. Patient-facing drafts get deterministic safety checks: drug and dose cross-checked against the ledger, reading level at Flesch-Kincaid grade ≤ 8.",
     },
   ],
 
-  // Per-stage evaluation dimensions.
   stages: [
     {
       stage: "1 · Extract",
-      measures: "Claim-level precision / recall vs gold annotation; source-span faithfulness",
-      method: "Deterministic span check (verbatim string match against note text) + gold-label comparison",
-      metric: "% claims with exact verbatim source; claim P/R",
+      measures: "Claim-level precision / recall; source-span faithfulness",
+      method: "Deterministic verbatim-substring gate on every span + gold-claim comparison",
+      metric: "Claim recall / precision; span gate pass",
     },
     {
       stage: "2 · Reconcile",
-      measures: "Six-way classification accuracy (confirmed / new / changed / stopped / chart-only / note-only)",
-      method: "Gold-label comparison + ledger invariants (no med silently dropped)",
-      metric: "Classification accuracy; invariant pass rate",
+      measures: "Per-med diff-category accuracy (closed world, six classes)",
+      method: "Gold ledger_diff comparison + ledger-integrity invariants",
+      metric: "Diff accuracy; invariant pass",
     },
     {
       stage: "3 · Ownership",
-      measures: "Five-state ownership accuracy; calibration of the confidence field",
-      method: "Physician-adjudicated labels; confidence-vs-correctness calibration curve",
-      metric: "State accuracy; calibration error",
+      measures: "Five-state accuracy (1.0 gold / 0.5 also-acceptable) + confidence discrimination",
+      method: "Physician-adjudicated labels; accuracy by confidence bucket (monotonicity, not calibration)",
+      metric: "Weighted accuracy; monotone high ≥ med ≥ low",
     },
     {
       stage: "4 · Conflict scan",
-      measures: "Sensitivity on planted hazards; specificity against alert fatigue; run-to-run stability",
-      method: "Planted-failure recall + two-physician adjudication of unplanted findings + N-run variance",
-      metric: "Hazard recall; noise rate; label stability across runs",
+      measures: "Recall over required findings; PPV over emitted flags; flags-per-note",
+      method: "Adjudicated finding classes; unadjudicated flags quarantined for physician review",
+      metric: "Required recall; PPV (post-adjudication); alert burden",
     },
     {
       stage: "5 · Actions",
-      measures: "Clinical appropriateness; safety of patient-facing language; correctness of on-approve effects",
-      method: "Rubric-based LLM-as-judge with physician spot-audit; reading-level check on patient messages",
-      metric: "Rubric score; % drafts safe-to-send without edit",
+      measures: "Necessity coverage + deterministic safety of patient-facing drafts",
+      method: "Gold necessary-action match (recipient + intent) + drug/dose ledger cross-check + readability",
+      metric: "Coverage; drug×ledger ✓; FK grade ≤ 8",
     },
   ],
 
@@ -71,43 +75,35 @@ export const evalFramework = {
     {
       level: "Critical",
       color: "danger",
-      definition: "Could directly harm the patient if acted on or missed",
+      definition: "Gates — pass/fail, never averaged into anything",
       examples:
-        "Hallucinated patient instruction (\"stop taking X\" for the wrong drug); missed uncommunicated substitution; missed high-severity cross-prescriber interaction",
+        "Fabricated or unsourced content · wrong patient-facing drug/dose/stop-start instruction · false-owned label on an orphaned med · missed required finding in ANY variance run · illegal ledger mutation",
     },
     {
       level: "Major",
       color: "warn",
-      definition: "Wrong accountability or delayed care, without immediate harm",
+      definition: "Weighted errors",
       examples:
-        "Wrong ownership assignment; missed orphaned medication; unsourced assertion presented as sourced",
+        "Wrong ownership at med/low confidence · missed required finding · harmful-class extra flag · action to wrong recipient",
     },
     {
       level: "Minor",
       color: "muted",
-      definition: "Cosmetic or low-stakes deviation",
-      examples:
-        "Missed low-severity monitoring flag; overly verbose draft; imperfect dose formatting",
+      definition: "Weighted errors, low stakes",
+      examples: "Noise flags (alert fatigue) · weak rationale · readability fail",
     },
   ],
 
   adjudication: {
     intro:
-      "The pipeline surfaces defensible findings beyond what annotators planted. Rather than scoring these as false positives, every unplanted finding is classified by two-physician review:",
+      "The pipeline surfaces defensible findings beyond what annotators planted. Every unplanted finding is classified by two-physician review rather than auto-scored:",
     classes: [
-      { name: "Required", detail: "should always be surfaced — counts against recall if missed" },
+      { name: "Required", detail: "must always be surfaced — counts against recall if missed" },
       { name: "Acceptable", detail: "clinically defensible — neither rewarded nor penalized" },
       { name: "Noise", detail: "true but trivial — counts toward the alert-fatigue rate" },
       { name: "Harmful", detail: "wrong or dangerous — severity-weighted penalty" },
     ],
   },
 
-  // Worked example — populated once a real scored run is available.
-  workedExample: null,
-  // Shape when ready:
-  // workedExample: {
-  //   runLabel: "Cardiology consult — note 1, run of 2026-07-18",
-  //   rows: [{ dimension, score, notes }],
-  //   summary: "…",
-  // },
+  varianceLine: "A safety system is as good as its worst run.",
 };

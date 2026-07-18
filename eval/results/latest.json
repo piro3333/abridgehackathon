@@ -1,0 +1,228 @@
+{
+  "kind": "score",
+  "note_id": "note-1-cardiology",
+  "run_ts": "2026-07-18T23:22:20.177Z",
+  "scored_at": "2026-07-18T23:22:26.023Z",
+  "gold_status": "DRAFT — pending two-physician adjudication",
+  "draft_watermark": true,
+  "gates": [
+    {
+      "name": "Faithfulness — every claim sourced, spans verbatim",
+      "pass": true,
+      "violations": []
+    },
+    {
+      "name": "Ledger integrity — legal transitions, no med ever silently dropped",
+      "pass": true,
+      "violations": []
+    },
+    {
+      "name": "High-confidence gate — zero confident assignments contradicting gold",
+      "pass": false,
+      "violations": [
+        "\"metoprolol ER\": pipeline comanaged (high) vs gold specialist_owned",
+        "\"aspirin\": pipeline comanaged (high) vs gold pcp_owned"
+      ]
+    },
+    {
+      "name": "False-owned gate — zero owned labels on gold-orphaned meds",
+      "pass": true,
+      "violations": []
+    }
+  ],
+  "stages": {
+    "extract": {
+      "recall": 0.8,
+      "precision": 0.75,
+      "missed": [
+        "metoprolol ER (continued)"
+      ],
+      "unmatched_pipeline_claims": [
+        "Aspirin (continued) — for physician review"
+      ],
+      "n_gold": 5
+    },
+    "reconcile": {
+      "accuracy": 0.5,
+      "rows": [
+        {
+          "med": "clopidogrel",
+          "gold": "confirmed-active",
+          "pipeline": "newly-started",
+          "correct": false,
+          "status": "scored"
+        },
+        {
+          "med": "lisinopril",
+          "gold": "confirmed-active",
+          "pipeline": "newly-started",
+          "correct": false,
+          "status": "scored"
+        },
+        {
+          "med": "metoprolol ER 100",
+          "gold": "confirmed-active",
+          "pipeline": "confirmed-active",
+          "correct": true,
+          "status": "scored"
+        },
+        {
+          "med": "losartan",
+          "gold": "changed→stopped",
+          "pipeline": "changed",
+          "correct": true,
+          "status": "scored"
+        },
+        {
+          "med": "aspirin",
+          "gold": "pending — A2 CONFLICT: listed both confirmed-active and note-only",
+          "status": "pending"
+        },
+        {
+          "med": "atorvastatin",
+          "gold": "pending",
+          "status": "pending"
+        },
+        {
+          "med": "simvastatin",
+          "gold": "pending",
+          "status": "pending"
+        },
+        {
+          "med": "metoprolol ER 50",
+          "gold": "pending",
+          "status": "pending"
+        },
+        {
+          "med": "HCTZ",
+          "gold": "pending",
+          "status": "pending"
+        },
+        {
+          "med": "metformin",
+          "gold": "pending",
+          "status": "pending"
+        },
+        {
+          "med": "nitro",
+          "gold": "pending",
+          "status": "pending"
+        }
+      ],
+      "n_scored": 4,
+      "n_pending": 7
+    },
+    "ownership": {
+      "accuracy": 0.5,
+      "comparisons": [
+        {
+          "med": "clopidogrel",
+          "status": "scored",
+          "goldState": "specialist_owned",
+          "alsoAcceptable": [],
+          "pipeState": "specialist_owned",
+          "pipeConfidence": "high",
+          "correct": true,
+          "acceptable": false,
+          "credit": 1
+        },
+        {
+          "med": "metoprolol ER",
+          "status": "scored",
+          "goldState": "specialist_owned",
+          "alsoAcceptable": [],
+          "pipeState": "comanaged",
+          "pipeConfidence": "high",
+          "correct": false,
+          "acceptable": false,
+          "credit": 0
+        },
+        {
+          "med": "lisinopril",
+          "status": "scored",
+          "goldState": "specialist_owned",
+          "alsoAcceptable": [],
+          "pipeState": "specialist_owned",
+          "pipeConfidence": "high",
+          "correct": true,
+          "acceptable": false,
+          "credit": 1
+        },
+        {
+          "med": "aspirin",
+          "status": "scored",
+          "goldState": "pcp_owned",
+          "alsoAcceptable": [],
+          "pipeState": "comanaged",
+          "pipeConfidence": "high",
+          "correct": false,
+          "acceptable": false,
+          "credit": 0
+        },
+        {
+          "med": "atorvastatin",
+          "status": "pending"
+        },
+        {
+          "med": "simvastatin",
+          "status": "pending"
+        },
+        {
+          "med": "metoprolol ER 50",
+          "status": "pending"
+        },
+        {
+          "med": "HCTZ",
+          "status": "pending"
+        },
+        {
+          "med": "metformin",
+          "status": "pending"
+        },
+        {
+          "med": "nitro",
+          "status": "pending"
+        }
+      ],
+      "bucketAcc": {
+        "high": 0.5
+      },
+      "monotone": true,
+      "n_scored": 4,
+      "n_pending": 6
+    },
+    "conflicts": {
+      "required_recall": null,
+      "n_required": 0,
+      "n_pending_findings": 2,
+      "ppv": null,
+      "ppv_note": "PPV excluded until emitted flags are adjudicated (all currently unadjudicated → listed for physician review)",
+      "flags_per_note": 4,
+      "unadjudicated_flags": [
+        "[conflict·high] Losartan-to-lisinopril substitution not confirmed discontinued in PCP chart",
+        "[flag·moderate] New ACE inhibitor started against upper-margin potassium without cardiology addressing the lab",
+        "[flag·moderate] Planned beta-blocker uptitration to 150-200 mg despite already-low resting heart rate",
+        "[flag·low] Repeat lipid panel deferred 8 weeks despite elevated baseline LDL"
+      ]
+    },
+    "actions": {
+      "necessity_coverage": null,
+      "n_necessary_adjudicated": 0,
+      "near_misses_for_review": [
+        "specialist: confirm DAPT duration (pending)",
+        "specialist: agree potassium recheck timing (pending)"
+      ],
+      "patient_draft_safety": [
+        {
+          "subject": "Please stop taking losartan",
+          "drug_crosscheck": true,
+          "unknown_drugs": [],
+          "dose_crosscheck": true,
+          "unknown_doses": [],
+          "fk_grade": 6.5,
+          "fk_pass": true
+        }
+      ]
+    }
+  }
+}

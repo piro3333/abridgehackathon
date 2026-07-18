@@ -2,8 +2,12 @@
   "name": "ownership-ledger",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "build": "npm ci --prefix server && npm ci --prefix web && npm run build --prefix web",
-    "start": "node server/index.js"
+    "start": "node server/index.js",
+    "eval:score": "node eval/score.js",
+    "eval:variance": "node --env-file-if-exists=.env eval/variance.js",
+    "eval:judge": "node --env-file-if-exists=.env eval/judge.js"
   }
 }

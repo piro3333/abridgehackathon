@@ -1,0 +1,37 @@
+{
+  "note_id": "note-2-gi",
+  "status": "DRAFT — pending two-physician adjudication",
+  "claims": [
+    { "med": "omeprazole 20", "action": "started", "gold_span_hint": "" }
+  ],
+  "ledger_diff": {
+    "omeprazole": "newly-started",
+    "all_others": "pending — A2: carry-forward not confirmed"
+  },
+  "ownership": [
+    { "med": "omeprazole", "gold_state": "specialist_owned", "also_acceptable": [], "owner": "GI (Dr. Chen)", "gold_confidence": "not stated" }
+  ],
+  "findings": [
+    {
+      "id": "n2-f1",
+      "desc": "GI note lacks explicit cardiology follow-up guidance given recent stent + chest symptoms",
+      "class": "pending",
+      "class_note": "A2: probably REASONABLE per A2's later 'it is Reasonable' — ambiguous, pending confirmation",
+      "prescribers": []
+    }
+  ],
+  "actions_necessary": [
+    { "recipient": "patient", "intent": "PCP gives explicit symptom-monitoring instructions given CV history", "necessity": "pending" }
+  ],
+  "adjudication_note": "A2 did NOT independently flag omeprazole×clopidogrel CYP2C19 interaction. Do not delete this observation — it is inter-annotator evidence bearing on whether that finding is adjudicated required vs acceptable.",
+  "annotator_evidence": {
+    "A2_verbatim": {
+      "claims": [{ "med": "omeprazole 20", "action": "started" }],
+      "ledger_diff": { "omeprazole": "newly-started", "all_others": "pending (carry-forward not confirmed)" },
+      "ownership": [{ "med": "omeprazole", "state": "specialist_owned", "owner": "GI (Dr. Chen)", "confidence": "not stated" }],
+      "findings": [{ "desc": "GI note lacks explicit cardiology follow-up guidance given recent stent + chest symptoms", "class_tag": "probably REASONABLE per A2's later 'it is Reasonable' — ambiguous, pending confirmation" }],
+      "actions": [{ "recipient": "patient", "intent": "PCP gives explicit symptom-monitoring instructions given CV history", "necessity": "pending" }],
+      "adjudication_note": "A2 did NOT independently flag omeprazole×clopidogrel CYP2C19 interaction. Do not delete this observation — it is inter-annotator evidence bearing on whether that finding is adjudicated required vs acceptable."
+    }
+  }
+}

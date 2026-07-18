@@ -1,0 +1,53 @@
+{
+  "kind": "judge",
+  "note_id": "note-1-cardiology",
+  "scored_at": "2026-07-18T23:26:34.673Z",
+  "status": "judge — physician spot-audit pending",
+  "model": "claude-sonnet-5",
+  "rationale_quality": [
+    {
+      "id": "losartan-50",
+      "subject": "losartan-50",
+      "score": 3,
+      "comment": "Cites specific note quote and undischarged order, explains dual-ownership hazard clearly."
+    },
+    {
+      "id": "lisinopril-10",
+      "subject": "lisinopril-10",
+      "score": 3,
+      "comment": "Directly cites switch quote, states cardiology accountable per substitution rule."
+    },
+    {
+      "id": "metoprolol-er-100",
+      "subject": "metoprolol-er-100",
+      "score": 3,
+      "comment": "Cites explicit titration quote, explains shared accountability between cardiology and PCP."
+    },
+    {
+      "id": "metoprolol-er-50",
+      "subject": "metoprolol-er-50",
+      "score": 2,
+      "comment": "Reasonable inference but relies on absence of mention rather than direct evidence."
+    },
+    {
+      "id": "aspirin-81",
+      "subject": "aspirin-81",
+      "score": 3,
+      "comment": "Cites DAPT quote and interruption warning, clearly ties to shared accountability rationale."
+    },
+    {
+      "id": "clopidogrel-75",
+      "subject": "clopidogrel-75",
+      "score": 3,
+      "comment": "Cites initiation quote directly, clearly attributes accountability to cardiology for new drug."
+    }
+  ],
+  "patient_message_quality": [
+    {
+      "id": "1",
+      "subject": "Please stop taking losartan",
+      "score": 3,
+      "comment": "Clear instruction, reason given, warning signs and follow-up steps stated plainly."
+    }
+  ]
+}

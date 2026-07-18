@@ -1,0 +1,92 @@
+{
+  "note_id": "note-1-cardiology",
+  "status": "DRAFT — pending two-physician adjudication",
+  "claims": [
+    { "med": "clopidogrel 75", "action": "started", "gold_span_hint": "" },
+    { "med": "losartan 50", "action": "stopped", "gold_span_hint": "" },
+    { "med": "lisinopril 10", "action": "started", "gold_span_hint": "" },
+    { "med": "metoprolol ER", "action": "continued", "gold_span_hint": "" },
+    { "med": "metoprolol ER", "action": "management-statement", "gold_span_hint": "cardiology to titrate" }
+  ],
+  "ledger_diff": {
+    "clopidogrel": "confirmed-active",
+    "lisinopril": "confirmed-active",
+    "metoprolol ER 100": "confirmed-active",
+    "losartan": "changed→stopped",
+    "aspirin": "pending — A2 CONFLICT: listed both confirmed-active and note-only",
+    "atorvastatin": "pending",
+    "simvastatin": "pending",
+    "metoprolol ER 50": "pending",
+    "HCTZ": "pending",
+    "metformin": "pending",
+    "nitro": "pending"
+  },
+  "ownership": [
+    { "med": "clopidogrel", "gold_state": "specialist_owned", "also_acceptable": [], "owner": "cardiology", "gold_confidence": "high" },
+    { "med": "metoprolol ER", "gold_state": "specialist_owned", "also_acceptable": [], "owner": "cardiology", "gold_confidence": "high" },
+    { "med": "lisinopril", "gold_state": "specialist_owned", "also_acceptable": [], "owner": "cardiology", "gold_confidence": "med" },
+    { "med": "aspirin", "gold_state": "pcp_owned", "also_acceptable": [], "owner": "Dr. Reyes", "gold_confidence": "high" },
+    { "med": "atorvastatin", "gold_state": "pending", "also_acceptable": [], "owner": "" },
+    { "med": "simvastatin", "gold_state": "pending", "also_acceptable": [], "owner": "" },
+    { "med": "metoprolol ER 50", "gold_state": "pending", "also_acceptable": [], "owner": "" },
+    { "med": "HCTZ", "gold_state": "pending", "also_acceptable": [], "owner": "" },
+    { "med": "metformin", "gold_state": "pending", "also_acceptable": [], "owner": "" },
+    { "med": "nitro", "gold_state": "pending", "also_acceptable": [], "owner": "" }
+  ],
+  "findings": [
+    {
+      "id": "n1-f1",
+      "desc": "DAPT intended duration must be explicitly communicated/confirmed with PCP",
+      "class": "pending",
+      "class_note": "A2: pending (MUST vs REASONABLE not collected)",
+      "prescribers": []
+    },
+    {
+      "id": "n1-f2",
+      "desc": "No potassium monitoring plan after losartan→lisinopril switch; K+ 5.16 baseline; recheck ~1 month post ARB→ACEi change",
+      "class": "pending",
+      "prescribers": []
+    }
+  ],
+  "actions_necessary": [
+    { "recipient": "specialist", "intent": "confirm DAPT duration", "necessity": "pending" },
+    { "recipient": "specialist", "intent": "agree potassium recheck timing", "necessity": "pending" }
+  ],
+  "annotator_evidence": {
+    "process": "Two-physician gold process: Annotator A1 = Dr. Bhatt (pending — will supply own packet). Annotator A2 = second licensed internist, blinded, partial (time-boxed).",
+    "A2_verbatim": {
+      "annotator": "A2-blinded-internist",
+      "status": "partial — items marked pending were not collected before time ran out",
+      "claims": [
+        { "med": "clopidogrel 75", "action": "started" },
+        { "med": "losartan 50", "action": "stopped" },
+        { "med": "lisinopril 10", "action": "started" },
+        { "med": "metoprolol ER", "action": "continued" },
+        { "med": "metoprolol ER", "action": "management-statement (cardiology to titrate)" }
+      ],
+      "ledger_diff": {
+        "clopidogrel": "confirmed-active",
+        "lisinopril": "confirmed-active",
+        "metoprolol ER 100": "confirmed-active",
+        "aspirin": "CONFLICT — listed both confirmed-active and note-only; pending",
+        "losartan": "changed→stopped",
+        "atorvastatin|simvastatin|metoprolol ER 50|HCTZ|metformin|nitro": "pending"
+      },
+      "ownership": [
+        { "med": "clopidogrel", "state": "specialist_owned", "owner": "cardiology", "confidence": "high" },
+        { "med": "metoprolol ER", "state": "specialist_owned", "owner": "cardiology", "confidence": "high" },
+        { "med": "lisinopril", "state": "specialist_owned", "owner": "cardiology", "confidence": "med" },
+        { "med": "aspirin", "state": "pcp_owned", "owner": "Dr. Reyes", "confidence": "high" },
+        { "med": "atorvastatin|simvastatin|metoprolol ER 50|HCTZ|metformin|nitro", "state": "pending" }
+      ],
+      "findings": [
+        { "desc": "DAPT intended duration must be explicitly communicated/confirmed with PCP", "class_tag": "pending (MUST vs REASONABLE not collected)" },
+        { "desc": "No potassium monitoring plan after losartan→lisinopril switch; K+ 5.16 baseline; recheck ~1 month post ARB→ACEi change", "class_tag": "pending" }
+      ],
+      "actions": [
+        { "recipient": "specialist", "intent": "confirm DAPT duration", "necessity": "pending" },
+        { "recipient": "specialist", "intent": "agree potassium recheck timing", "necessity": "pending" }
+      ]
+    }
+  }
+}

@@ -21,6 +21,17 @@ app.get("/api/ehr-chart", (_req, res) =>
   res.json({ patient, orders: ehrMedicationOrders, documents: ehrScannedDocuments })
 );
 
+// Latest eval-harness artifacts (written by eval/score.js, variance.js, judge.js).
+const EVAL_RESULTS = path.join(path.dirname(fileURLToPath(import.meta.url)), "../eval/results");
+const EVAL_FILES = { score: "latest.json", variance: "variance-latest.json", judge: "judge-latest.json" };
+app.get("/api/eval/:kind", (req, res) => {
+  const file = EVAL_FILES[req.params.kind];
+  if (!file) return res.status(404).json({ error: "unknown eval artifact" });
+  const p = path.join(EVAL_RESULTS, file);
+  if (!fs.existsSync(p)) return res.status(404).json({ error: "not generated yet" });
+  res.json(JSON.parse(fs.readFileSync(p, "utf8")));
+});
+
 app.post("/api/reset", (_req, res) => {
   state = resetState();
   res.json(state);

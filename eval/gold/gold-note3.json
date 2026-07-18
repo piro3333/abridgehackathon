@@ -1,0 +1,43 @@
+{
+  "note_id": "note-3-endocrinology",
+  "status": "DRAFT — pending two-physician adjudication",
+  "claims": [
+    { "med": "metformin ER 500", "action": "continued", "gold_span_hint": "" },
+    { "med": "HCTZ 25", "action": "continued", "gold_span_hint": "note observation about glycemic effect, no change" }
+  ],
+  "ledger_diff": {
+    "metformin": "confirmed-active",
+    "HCTZ": "confirmed-active",
+    "all_others": "pending"
+  },
+  "ownership": [
+    {
+      "med": "metformin",
+      "gold_state": "pcp_owned",
+      "also_acceptable": [],
+      "owner": "Dr. Reyes",
+      "gold_confidence": "pending",
+      "note": "A2: 'no med changes so the endocrinologist doesn't own any of the meds'"
+    }
+  ],
+  "findings": [],
+  "findings_note": "pending — A2 gave no explicit Note 3 findings; 'it is Reasonable' attribution ambiguous",
+  "actions_necessary": [],
+  "adjudication_note": "A2 did NOT flag the referral-letter ('please assume diabetes management') vs consult ('defer to PCP') ownership contradiction. Preserve as inter-annotator evidence.",
+  "closing_question": "pending — not answered",
+  "annotator_evidence": {
+    "A2_verbatim": {
+      "claims": [
+        { "med": "metformin ER 500", "action": "continued" },
+        { "med": "HCTZ 25", "action": "continued (note observation about glycemic effect, no change)" }
+      ],
+      "ledger_diff": { "metformin": "confirmed-active/pcp", "HCTZ": "confirmed-active/pcp", "all_others": "pending" },
+      "ownership": [
+        { "med": "metformin", "state": "pcp_owned", "owner": "Dr. Reyes", "confidence": "pending", "note": "A2: 'no med changes so the endocrinologist doesn't own any of the meds'" }
+      ],
+      "findings": "pending — A2 gave no explicit Note 3 findings; 'it is Reasonable' attribution ambiguous",
+      "adjudication_note": "A2 did NOT flag the referral-letter ('please assume diabetes management') vs consult ('defer to PCP') ownership contradiction. Preserve as inter-annotator evidence.",
+      "closing_question": "pending — not answered"
+    }
+  }
+}

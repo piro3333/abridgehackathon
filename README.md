@@ -63,6 +63,19 @@ npm run dev --prefix web         # UI  on :5173  (proxies /api)
 
 Open http://localhost:5173.
 
+### Evaluation harness
+
+Physician-designed eval harness in [eval/](eval/): deterministic gates + gold-label scorer (offline, no API), variance runner, and an LLM judge for graded quality only. Gold labels live in [eval/gold/](eval/gold/) and are DRAFT pending two-physician adjudication — every report carries a watermark until then. Results render in the app at `#/evals`.
+
+```bash
+node eval/score.js note1              # gates checklist + per-stage scorecard (offline)
+node eval/gates.js note1              # deterministic gates only (offline)
+npm run eval:variance note1 -- --n 5  # replay the note 5x, report flip rates + worst run
+npm run eval:judge note1              # LLM judge: rationale + patient-message quality
+```
+
+Design rules: gates are pass/fail and never averaged; per-stage scores with no composite; patient drafts scored as if they ship; unplanted findings adjudicated (required / acceptable / noise / harmful), never auto-penalized.
+
 ### CLI (pipeline without the UI)
 
 ```bash

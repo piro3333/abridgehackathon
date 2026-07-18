@@ -1,0 +1,160 @@
+{
+  "kind": "variance",
+  "note_id": "note-1-cardiology",
+  "n": 3,
+  "scored_at": "2026-07-18T23:28:38.204Z",
+  "draft_watermark": true,
+  "med_stability": [
+    {
+      "med": "losartan-50",
+      "states": [
+        "orphaned",
+        "orphaned",
+        "orphaned"
+      ],
+      "modal": "orphaned",
+      "flip_rate": 0,
+      "stable": true
+    },
+    {
+      "med": "metoprolol-er-100",
+      "states": [
+        "comanaged",
+        "comanaged",
+        "comanaged"
+      ],
+      "modal": "comanaged",
+      "flip_rate": 0,
+      "stable": true
+    },
+    {
+      "med": "metoprolol-er-50",
+      "states": [
+        "pcp_owned",
+        "pcp_owned",
+        "pcp_owned"
+      ],
+      "modal": "pcp_owned",
+      "flip_rate": 0,
+      "stable": true
+    },
+    {
+      "med": "atorvastatin-20",
+      "states": [
+        "pcp_owned",
+        "pcp_owned",
+        "pcp_owned"
+      ],
+      "modal": "pcp_owned",
+      "flip_rate": 0,
+      "stable": true
+    },
+    {
+      "med": "simvastatin-20",
+      "states": [
+        "pcp_owned",
+        "pcp_owned",
+        "pcp_owned"
+      ],
+      "modal": "pcp_owned",
+      "flip_rate": 0,
+      "stable": true
+    },
+    {
+      "med": "aspirin-81",
+      "states": [
+        "comanaged",
+        "comanaged",
+        "comanaged"
+      ],
+      "modal": "comanaged",
+      "flip_rate": 0,
+      "stable": true
+    },
+    {
+      "med": "nitroglycerin-spray",
+      "states": [
+        "pcp_owned",
+        "pcp_owned",
+        "pcp_owned"
+      ],
+      "modal": "pcp_owned",
+      "flip_rate": 0,
+      "stable": true
+    },
+    {
+      "med": "hctz-25",
+      "states": [
+        "pcp_owned",
+        "pcp_owned",
+        "pcp_owned"
+      ],
+      "modal": "pcp_owned",
+      "flip_rate": 0,
+      "stable": true
+    },
+    {
+      "med": "metformin-er-500",
+      "states": [
+        "pcp_owned",
+        "pcp_owned",
+        "pcp_owned"
+      ],
+      "modal": "pcp_owned",
+      "flip_rate": 0,
+      "stable": true
+    },
+    {
+      "med": "lisinopril-10",
+      "states": [
+        "specialist_owned",
+        "specialist_owned",
+        "specialist_owned"
+      ],
+      "modal": "specialist_owned",
+      "flip_rate": 0,
+      "stable": true
+    },
+    {
+      "med": "clopidogrel-75",
+      "states": [
+        "specialist_owned",
+        "specialist_owned",
+        "specialist_owned"
+      ],
+      "modal": "specialist_owned",
+      "flip_rate": 0,
+      "stable": true
+    }
+  ],
+  "required_findings": [],
+  "worst_run_required_recall": null,
+  "gate_all_runs_catch_required": null,
+  "n_required_adjudicated": 0,
+  "flags_per_run": [
+    4,
+    5,
+    4
+  ],
+  "raw_titles_per_run": [
+    [
+      "Unconfirmed losartan discontinuation creates dual RAAS-blockade substitution hazard",
+      "Duplicate metoprolol succinate ER entries at different doses under shared ownership",
+      "New ACE inhibitor started without addressing upper-margin potassium",
+      "Planned beta-blocker uptitration despite already-low resting heart rate"
+    ],
+    [
+      "Substitution hazard: losartan not confirmed discontinued after switch to lisinopril",
+      "Duplicate/stale metoprolol succinate ER entries across prescribers",
+      "ACE inhibitor initiated without addressing borderline-high potassium",
+      "Elevated LDL not addressed; repeat lipid panel deferred 8 weeks",
+      "New dual antiplatelet therapy in an 85-year-old with historical anemia — no bleeding risk monitoring plan documented"
+    ],
+    [
+      "Losartan-to-lisinopril substitution ambiguity with 'continue home meds' instruction",
+      "Duplicate active metoprolol succinate ER orders (50 mg and 100 mg) across prescribers",
+      "New ACE inhibitor initiated without addressing borderline-high potassium",
+      "Repeat lipid panel deferred despite elevated LDL on last measured labs"
+    ]
+  ]
+}
