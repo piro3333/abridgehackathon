@@ -103,42 +103,52 @@ export default function App({ onBackToChart }) {
   return (
     <div className="app">
       <div className="smart-context">
+        <span className="wordmark"><span className="wordmark-glyph">◆</span>Ownership Ledger</span>
         <span className="smart-context-badge">SMART on FHIR</span>
-        Launched from Meridian EHR with patient context — Howell, Isreal D. (MRN 004-72-9918)
+        <span>Launched from Meridian EHR · patient context: Howell, Isreal D. (MRN 004-72-9918)</span>
         {onBackToChart && (
           <button className="smart-context-back" onClick={onBackToChart}>◂ Back to chart</button>
         )}
       </div>
       <header className="header">
-        <h1><span>◆</span> Ownership Ledger</h1>
-        <div className="patient-name">{state.patient.name}</div>
-        <div className="patient-meta">
-          {state.patient.age} y {state.patient.gender === "male" ? "M" : "F"} · DOB {state.patient.birthDate} · PCP: {state.patient.pcp}
+        <div className="pt-avatar">IH</div>
+        <div>
+          <div className="patient-name">{state.patient.name}</div>
+          <div className="patient-meta">
+            {state.patient.age} y {state.patient.gender === "male" ? "M" : "F"} · DOB {state.patient.birthDate} · PCP: {state.patient.pcp}
+          </div>
         </div>
         <button className="reset" onClick={reset}>Reset demo</button>
-        <div className="conditions">{state.patient.conditions.join(" · ")}</div>
+        <div className="conditions">
+          {state.patient.conditions.map((c) => (
+            <span className="cond-chip" key={c}>{c}</span>
+          ))}
+        </div>
       </header>
 
       {openConflicts.map((c) => (
         <div className="conflict-banner" key={c.id}>
-          <h3>⚠ CONFLICT — {c.title}</h3>
-          <div>
+          <div className="alert-icon">⚠</div>
+          <h3>Conflict — {c.title}</h3>
+          <div className="who">
             <span className="prescribers">{c.prescribers.join(" × ")}</span>
             {" · "}{c.medications.join(" + ")}
           </div>
           <div className="mechanism">{c.mechanism}</div>
-          <div><b>Recommendation:</b> {c.recommendation}</div>
+          <div className="rec"><b>Recommendation:</b> {c.recommendation}</div>
         </div>
       ))}
       {resolvedConflicts.map((c) => (
         <div className="conflict-banner banner-resolved" key={c.id}>
-          <h3>✓ RESOLVED — {c.title}</h3>
-          <div><span className="prescribers">{c.prescribers.join(" × ")}</span></div>
+          <div className="alert-icon">✓</div>
+          <h3>Resolved — {c.title}</h3>
+          <div className="who"><span className="prescribers">{c.prescribers.join(" × ")}</span></div>
         </div>
       ))}
       {openFlags.map((f) => (
         <div className="flag-banner" key={f.id}>
-          <h3>⚑ {f.title}</h3>
+          <div className="alert-icon">⚑</div>
+          <h3>{f.title}</h3>
           <div>{f.detail}</div>
         </div>
       ))}
@@ -148,7 +158,7 @@ export default function App({ onBackToChart }) {
         <div className="panel">
           <div className="panel-title">
             Medication ownership ledger
-            <span style={{ fontWeight: 400, textTransform: "none", letterSpacing: 0 }}>
+            <span className="count-chip">
               {activeMeds.length} active · {retiredMeds.length} retired
             </span>
           </div>
@@ -312,9 +322,7 @@ function LedgerRow({ med, fresh, expanded, onToggle, onQuoteClick, noteById }) {
       {expanded && (
         <tr className="evidence">
           <td colSpan={5}>
-            <div className="ev-label" style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: 0.5, color: "var(--ink-soft)" }}>
-              Rationale
-            </div>
+            <div className="ev-heading">Rationale</div>
             <div className="rationale">{med.rationale}</div>
             {quoteSources.map((s, i) => (
               <div className="evidence-block quote" key={`q${i}`}>
