@@ -328,24 +328,106 @@ tr.evidence td {
 .ingest-btn:disabled { background: #a8c2b2; box-shadow: none; cursor: default; }
 .processed-tag { color: var(--ok); font-size: 12px; font-weight: 600; white-space: nowrap; }
 
-.stage-progress { padding: 6px 18px 14px; border-top: 1px dashed var(--line); margin: 0 14px 12px; }
-.stage-line { display: flex; align-items: center; gap: 10px; padding: 4px 0; font-size: 12.5px; color: var(--ink-faint); transition: color 0.15s ease; }
-.stage-line.active { color: var(--ink); font-weight: 600; }
-.stage-line.done { color: var(--ok); }
-.spinner {
-  width: 12px; height: 12px; border: 2px solid var(--line); border-top-color: var(--primary);
-  border-radius: 50%; animation: spin 0.7s linear infinite; flex: none;
-}
 @keyframes spin { to { transform: rotate(360deg); } }
-.stage-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--line); flex: none; transition: background 0.15s ease; }
-.stage-line.done .stage-dot {
-  background: var(--ok);
-  position: relative;
-}
-.stage-line.done .stage-dot::after {
-  content: "✓"; position: absolute; inset: 0;
-  color: #fff; font-size: 8px; font-weight: 700;
+
+/* ── Live agent-run overlay ──────────────── */
+.agent-overlay {
+  position: fixed; inset: 0; z-index: 55;
   display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(900px 500px at 50% 30%, rgba(18, 77, 46, 0.16), rgba(13, 22, 30, 0.42));
+  backdrop-filter: blur(3px);
+  animation: fadein 0.2s ease;
+}
+.agent-card {
+  width: min(480px, 92vw);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow-pop);
+  padding: 20px 22px 16px;
+  animation: modalin 0.22s ease;
+}
+.agent-head { display: flex; align-items: center; gap: 13px; }
+.agent-glyph {
+  width: 40px; height: 40px; border-radius: 11px; flex: none;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-deep) 100%);
+  color: #fff; display: flex; align-items: center; justify-content: center;
+  font-size: 19px;
+  box-shadow: 0 3px 10px rgba(29, 107, 67, 0.4);
+  animation: glyphpulse 1.8s ease-in-out infinite;
+}
+@keyframes glyphpulse {
+  0%, 100% { box-shadow: 0 3px 10px rgba(29, 107, 67, 0.4); }
+  50% { box-shadow: 0 3px 18px rgba(29, 107, 67, 0.65); }
+}
+.agent-title {
+  font-size: 15px; font-weight: 700; letter-spacing: -0.2px;
+  display: flex; align-items: center; gap: 9px;
+}
+.agent-live {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px;
+  color: var(--primary); background: var(--primary-soft);
+  padding: 2px 8px; border-radius: 999px;
+}
+.agent-live-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--primary);
+  animation: livedot 1s ease-in-out infinite;
+}
+@keyframes livedot { 50% { opacity: 0.3; } }
+.agent-sub { font-size: 12.5px; color: var(--ink-soft); margin-top: 1px; }
+.agent-step-count {
+  margin-left: auto; font-family: var(--mono); font-size: 13px;
+  font-weight: 500; color: var(--ink-faint);
+}
+
+.agent-progress-track {
+  height: 4px; border-radius: 999px; background: var(--line);
+  margin: 16px 0 4px; overflow: hidden;
+}
+.agent-progress-fill {
+  height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, var(--primary), var(--primary-deep));
+  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.agent-stages { margin: 12px 0 4px; }
+.agent-stage {
+  display: flex; gap: 13px; padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  opacity: 0.5; transition: opacity 0.25s ease;
+}
+.agent-stage:last-child { border-bottom: none; }
+.agent-stage.active, .agent-stage.done { opacity: 1; }
+.agent-stage-icon {
+  width: 24px; height: 24px; border-radius: 50%; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+}
+.agent-stage.pending .agent-stage-icon { background: var(--bg); color: var(--ink-faint); font-family: var(--mono); }
+.agent-stage.active .agent-stage-icon { background: var(--primary-soft); }
+.agent-stage.done .agent-stage-icon { background: var(--primary); color: #fff; }
+.agent-check { font-weight: 700; }
+.agent-spinner {
+  width: 13px; height: 13px; border: 2px solid #c5ddce; border-top-color: var(--primary);
+  border-radius: 50%; animation: spin 0.7s linear infinite;
+}
+.agent-stage-body { flex: 1; min-width: 0; padding-top: 1px; }
+.agent-stage-label {
+  font-size: 13px; font-weight: 600; letter-spacing: -0.1px;
+  color: var(--ink);
+}
+.agent-stage.pending .agent-stage-label { color: var(--ink-faint); font-weight: 500; }
+.agent-stage-result {
+  font-size: 12px; margin-top: 2px; color: var(--primary-deep); font-weight: 500;
+  animation: resultin 0.3s ease;
+}
+.agent-stage-result.muted { color: var(--ink-faint); font-style: italic; font-weight: 400; }
+@keyframes resultin { from { opacity: 0; transform: translateY(-2px); } }
+
+.agent-foot {
+  margin-top: 10px; padding-top: 11px; border-top: 1px solid var(--line);
+  font-size: 11px; color: var(--ink-faint); text-align: center; line-height: 1.5;
 }
 
 /* actions */

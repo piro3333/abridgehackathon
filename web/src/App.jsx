@@ -9,12 +9,52 @@ const OWNERSHIP_LABELS = {
 };
 
 const STAGES = [
-  ["extract", "Extract claims from note"],
-  ["reconcile", "Reconcile vs FHIR med list"],
-  ["ownership", "Assign ownership"],
-  ["conflicts", "Conflict scan"],
-  ["actions", "Draft corrective actions"],
+  ["extract", "Extracting claims from note"],
+  ["reconcile", "Reconciling against FHIR med list"],
+  ["ownership", "Assigning accountable owner"],
+  ["conflicts", "Scanning cross-prescriber conflicts"],
+  ["actions", "Drafting corrective actions"],
 ];
+
+// Turn a stage's structured output into a one-line result the agent "reports".
+function summarizeStage(stage, out) {
+  try {
+    if (stage === "extract") {
+      const meds = out.medications?.length || 0;
+      const mgmt = out.management_statements?.length || 0;
+      return `${meds} medication change${meds === 1 ? "" : "s"} · ${mgmt} management statement${mgmt === 1 ? "" : "s"}`;
+    }
+    if (stage === "reconcile") {
+      const rows = out.medications || [];
+      const nu = rows.filter((m) => m.classification === "newly-started").length;
+      const ch = rows.filter((m) => m.classification === "changed").length;
+      const parts = [];
+      if (nu) parts.push(`${nu} newly started`);
+      if (ch) parts.push(`${ch} changed`);
+      return `${rows.length} medications reconciled${parts.length ? " · " + parts.join(", ") : ""}`;
+    }
+    if (stage === "ownership") {
+      const ups = out.ledger_updates || [];
+      const orph = ups.filter((u) => u.ownership === "orphaned").length;
+      if (orph) return `${ups.length} entries updated · ${orph} ORPHANED`;
+      const com = ups.filter((u) => u.ownership === "comanaged").length;
+      return `${ups.length} entries updated${com ? ` · ${com} co-managed` : ""}`;
+    }
+    if (stage === "conflicts") {
+      const c = out.conflicts || [];
+      const f = out.monitoring_flags || [];
+      if (c.length) return `⚠ ${c[0].title}`;
+      return `${c.length} conflicts · ${f.length} monitoring flag${f.length === 1 ? "" : "s"}`;
+    }
+    if (stage === "actions") {
+      const a = out.actions || [];
+      return `${a.length} action${a.length === 1 ? "" : "s"} drafted for review`;
+    }
+  } catch {
+    /* fall through */
+  }
+  return "done";
+}
 
 export default function App({ onBackToChart }) {
   const [state, setState] = useState(null);
@@ -35,8 +75,9 @@ export default function App({ onBackToChart }) {
   };
 
   function ingest(noteId) {
+    const note = state.notes.find((n) => n.id === noteId);
     const stages = Object.fromEntries(STAGES.map(([s]) => [s, "pending"]));
-    setIngesting({ noteId, stages: { ...stages } });
+    setIngesting({ noteId, noteLabel: note?.label || "consult note", stages: { ...stages }, results: {} });
     const prevIds = new Set(state.ledger.map((m) => m.id));
     const es = new EventSource(`/api/ingest/${noteId}/stream`);
     es.onmessage = (msg) => {
@@ -44,13 +85,20 @@ export default function App({ onBackToChart }) {
       if (e.type === "stage_start") {
         setIngesting((cur) => cur && { ...cur, stages: { ...cur.stages, [e.stage]: "active" } });
       } else if (e.type === "stage_done") {
-        setIngesting((cur) => cur && { ...cur, stages: { ...cur.stages, [e.stage]: "done" } });
+        const summary = summarizeStage(e.stage, e.output);
+        setIngesting((cur) => cur && {
+          ...cur,
+          stages: { ...cur.stages, [e.stage]: "done" },
+          results: { ...cur.results, [e.stage]: summary },
+        });
       } else if (e.type === "state") {
         setState(e.state);
         setFreshMeds(e.state.ledger.filter((m) => !prevIds.has(m.id)).map((m) => m.id));
-        setIngesting(null);
         es.close();
         flash("Ledger updated from incoming note");
+        // Let the final "done" state show briefly before the overlay clears.
+        setIngesting((cur) => cur && { ...cur, complete: true });
+        setTimeout(() => setIngesting(null), 1100);
       } else if (e.type === "error") {
         setIngesting(null);
         es.close();
@@ -216,19 +264,6 @@ export default function App({ onBackToChart }) {
                 </div>
               ))}
             </div>
-            {ingesting && (
-              <div className="stage-progress">
-                {STAGES.map(([s, label]) => {
-                  const st = ingesting.stages[s];
-                  return (
-                    <div key={s} className={`stage-line ${st}`}>
-                      {st === "active" ? <span className="spinner" /> : <span className="stage-dot" />}
-                      {label}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
           </div>
 
           <div className="panel actions-panel">
@@ -277,6 +312,8 @@ export default function App({ onBackToChart }) {
           </div>
         )}
       </div>
+
+      {ingesting && <AgentRunOverlay run={ingesting} />}
 
       {noteModal && (
         <NoteModal
@@ -373,6 +410,66 @@ function ActionCard({ action, editing, onStartEdit, onEditChange, onApprove, onD
         <button className="btn-approve" onClick={onApprove}>Approve &amp; send</button>
         <button className="btn-edit" onClick={onStartEdit}>Edit</button>
         <button className="btn-dismiss" onClick={onDismiss}>Dismiss</button>
+      </div>
+    </div>
+  );
+}
+
+function AgentRunOverlay({ run }) {
+  const doneCount = STAGES.filter(([s]) => run.stages[s] === "done").length;
+  const pct = run.complete ? 100 : Math.round((doneCount / STAGES.length) * 100);
+  return (
+    <div className="agent-overlay">
+      <div className="agent-card">
+        <div className="agent-head">
+          <span className="agent-glyph">⇄</span>
+          <div>
+            <div className="agent-title">
+              Baton&nbsp;Rx Agent
+              <span className="agent-live">
+                <span className="agent-live-dot" />
+                {run.complete ? "complete" : "reasoning"}
+              </span>
+            </div>
+            <div className="agent-sub">Reconciling {run.noteLabel}</div>
+          </div>
+          <div className="agent-step-count">{doneCount}/{STAGES.length}</div>
+        </div>
+
+        <div className="agent-progress-track">
+          <div className="agent-progress-fill" style={{ width: `${pct}%` }} />
+        </div>
+
+        <div className="agent-stages">
+          {STAGES.map(([s, label], i) => {
+            const st = run.stages[s] || "pending";
+            const result = run.results[s];
+            return (
+              <div key={s} className={`agent-stage ${st}`}>
+                <div className="agent-stage-icon">
+                  {st === "active" ? (
+                    <span className="agent-spinner" />
+                  ) : st === "done" ? (
+                    <span className="agent-check">✓</span>
+                  ) : (
+                    <span className="agent-num">{i + 1}</span>
+                  )}
+                </div>
+                <div className="agent-stage-body">
+                  <div className="agent-stage-label">{label}</div>
+                  {st === "done" && result && (
+                    <div className="agent-stage-result">{result}</div>
+                  )}
+                  {st === "active" && <div className="agent-stage-result muted">working…</div>}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="agent-foot">
+          Structured JSON validated between every step · every claim carries a verbatim source
+        </div>
       </div>
     </div>
   );
