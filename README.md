@@ -74,7 +74,8 @@ Prints each stage's structured output, then the resulting ledger, conflicts, and
 
 ## Demo script (3 min)
 
-1. **Open the app** — ledger shows the stale chart: 9 "active" meds, including the duplicate simvastatin and the outdated metoprolol 50 mg, all low-confidence.
+0. **Open the mock EHR** (default route) — a generic patient chart ("Meridian EHR") showing the raw 22-row medication list: current orders, stale duplicates, hospital-discharge imports, and three unfiled outside faxes. This is what the PCP actually sees. Click the **Ownership Ledger** tile in the SmartApps rail — a mock SMART on FHIR launch with patient context.
+1. **The ledger opens** on the stale chart: 9 "active" meds, including the duplicate simvastatin and the outdated metoprolol 50 mg, all low-confidence.
 2. **Ingest the cardiology note** — watch the five agent stages run live. Ledger updates with provenance: clopidogrel appears (specialist-owned), the losartan→lisinopril substitution is flagged, metoprolol becomes co-managed, and a patient-facing "stop taking losartan" action is drafted. The agent also raises the K⁺ 5.16 monitoring flag the cardiologist glossed over.
 3. **Ingest the GI note** — the conflict banner fires: **clopidogrel (Dr. Vasquez) × omeprazole (Dr. Chen)**, CYP2C19 mechanism, with a drafted message recommending the pantoprazole swap.
 4. **Ingest the endocrinology note** — metformin turns **ORPHANED**: the referral said "assume diabetes management," the consult note says "continue per PCP." Approve the drafted specialist message and watch the state resolve.

@@ -53,6 +53,44 @@ export const patient = {
   ],
 };
 
+// ── Mock EHR medication orders view ──────────────────────────────────────────
+// What the EHR's raw Medications tab shows: every MedicationRequest ever filed,
+// current and historical, in classic EHR clutter. The 9 "active" rows mirror
+// initialMedications below; the rest is realistic historical noise (prior
+// doses, hospital-discharge imports, completed courses, expired refills) in the
+// spirit of the source patient's 51 lifetime MedicationRequests.
+export const ehrMedicationOrders = [
+  { medication: "lisinopril 10 MG oral tablet", sig: "Take 1 tablet by mouth daily", status: "Active", start: "11/14/2024", end: "", lastRefill: "—", prescriber: "Vasquez, Elena MD (Outside)", source: "Outside fax — not reconciled" },
+  { medication: "clopidogrel 75 MG oral tablet", sig: "Take 1 tablet by mouth daily", status: "Active", start: "11/07/2024", end: "", lastRefill: "—", prescriber: "Vasquez, Elena MD (Outside)", source: "Outside fax — not reconciled" },
+  { medication: "omeprazole 20 MG oral capsule", sig: "Take 1 capsule by mouth daily before breakfast", status: "Active", start: "12/09/2024", end: "", lastRefill: "—", prescriber: "Chen, Marcus MD (Outside)", source: "Outside fax — not reconciled" },
+  { medication: "losartan potassium 50 MG oral tablet", sig: "Take 1 tablet by mouth daily", status: "Active", start: "03/12/2021", end: "", lastRefill: "09/28/2024", prescriber: "Reyes, Alan DO", source: "eRx" },
+  { medication: "metoprolol succinate ER 100 MG oral tablet (24 hr)", sig: "Take 1 tablet by mouth daily", status: "Active", start: "02/18/2023", end: "", lastRefill: "10/07/2024", prescriber: "Reyes, Alan DO", source: "eRx" },
+  { medication: "metoprolol succinate ER 50 MG oral tablet (24 hr)", sig: "Take 1 tablet by mouth daily", status: "Active", start: "06/30/2021", end: "", lastRefill: "01/15/2022", prescriber: "Reyes, Alan DO", source: "eRx" },
+  { medication: "atorvastatin 20 MG oral tablet", sig: "Take 1 tablet by mouth nightly", status: "Active", start: "02/18/2023", end: "", lastRefill: "10/07/2024", prescriber: "Reyes, Alan DO", source: "eRx" },
+  { medication: "simvastatin 20 MG oral tablet", sig: "Take 1 tablet by mouth at bedtime", status: "Active", start: "08/04/2019", end: "", lastRefill: "11/02/2019", prescriber: "St. Mary's Medical Center (Discharge)", source: "Hospital import" },
+  { medication: "aspirin 81 MG oral tablet", sig: "Take 1 tablet by mouth daily", status: "Active", start: "08/04/2019", end: "", lastRefill: "10/07/2024", prescriber: "Reyes, Alan DO", source: "eRx" },
+  { medication: "nitroglycerin 0.4 MG/actuation mucosal spray", sig: "1 spray under tongue as needed for chest pain, may repeat x2", status: "Active", start: "08/04/2019", end: "", lastRefill: "05/19/2024", prescriber: "Reyes, Alan DO", source: "eRx" },
+  { medication: "hydrochlorothiazide 25 MG oral tablet", sig: "Take 1 tablet by mouth each morning", status: "Active", start: "10/07/2024", end: "", lastRefill: "10/07/2024", prescriber: "Reyes, Alan DO", source: "eRx" },
+  { medication: "metformin HCl ER 500 MG oral tablet (24 hr)", sig: "Take 1 tablet by mouth with evening meal", status: "Active", start: "10/07/2024", end: "", lastRefill: "10/07/2024", prescriber: "Reyes, Alan DO", source: "eRx" },
+  { medication: "metoprolol tartrate 25 MG oral tablet", sig: "Take 1 tablet by mouth twice daily", status: "Discontinued", start: "08/04/2019", end: "06/30/2021", lastRefill: "05/12/2021", prescriber: "St. Mary's Medical Center (Discharge)", source: "Hospital import" },
+  { medication: "atorvastatin 40 MG oral tablet", sig: "Take 1 tablet by mouth nightly", status: "Discontinued", start: "08/04/2019", end: "02/18/2023", lastRefill: "12/03/2022", prescriber: "Reyes, Alan DO", source: "eRx" },
+  { medication: "lisinopril 5 MG oral tablet", sig: "Take 1 tablet by mouth daily", status: "Discontinued", start: "11/16/2018", end: "03/12/2021", lastRefill: "02/02/2021", prescriber: "Reyes, Alan DO", source: "eRx" },
+  { medication: "amlodipine 5 MG oral tablet", sig: "Take 1 tablet by mouth daily", status: "Discontinued", start: "04/22/2017", end: "11/16/2018", lastRefill: "10/01/2018", prescriber: "Reyes, Alan DO", source: "eRx" },
+  { medication: "amoxicillin 500 MG oral capsule", sig: "Take 1 capsule by mouth 3 times daily x 7 days", status: "Completed", start: "09/14/2024", end: "09/21/2024", lastRefill: "09/14/2024", prescriber: "Reyes, Alan DO", source: "eRx" },
+  { medication: "prednisone 10 MG oral tablet", sig: "Taper per instructions", status: "Completed", start: "03/03/2023", end: "03/15/2023", lastRefill: "03/03/2023", prescriber: "Urgent Care — Lakeview", source: "Outside eRx" },
+  { medication: "influenza vaccine (trivalent, preservative-free)", sig: "0.5 mL IM x1", status: "Completed", start: "10/07/2024", end: "10/07/2024", lastRefill: "—", prescriber: "Reyes, Alan DO", source: "Administered" },
+  { medication: "docusate sodium 100 MG oral capsule", sig: "Take 1 capsule by mouth twice daily as needed", status: "Expired", start: "08/04/2019", end: "08/04/2020", lastRefill: "08/04/2019", prescriber: "St. Mary's Medical Center (Discharge)", source: "Hospital import" },
+  { medication: "acetaminophen 325 MG oral tablet", sig: "Take 1-2 tablets by mouth every 6 hours as needed for pain", status: "Expired", start: "05/10/2022", end: "05/10/2023", lastRefill: "05/10/2022", prescriber: "Reyes, Alan DO", source: "eRx" },
+  { medication: "nitroglycerin 0.4 MG sublingual tablet", sig: "1 tablet under tongue as needed for chest pain", status: "Expired", start: "08/04/2019", end: "08/04/2020", lastRefill: "—", prescriber: "St. Mary's Medical Center (Discharge)", source: "Hospital import" },
+];
+
+// Scanned outside documents sitting unreconciled in the EHR media tab.
+export const ehrScannedDocuments = [
+  { date: "11/15/2024", title: "Outside consult — Lakeshore Cardiovascular Assoc (fax, 3 pp)", status: "Unfiled" },
+  { date: "12/10/2024", title: "Outside consult — Bayside Digestive Health (fax, 2 pp)", status: "Unfiled" },
+  { date: "01/16/2025", title: "Outside consult — Metro Endocrine & Diabetes Ctr (fax, 2 pp)", status: "Unfiled" },
+];
+
 // Initial chart medication list (MedicationRequest-derived).
 // `status: "active"` = the EHR believes it is active. The two stale duplicates
 // are also listed as active — that is the point of the demo's opening state.

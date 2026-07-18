@@ -16,7 +16,7 @@ const STAGES = [
   ["actions", "Draft corrective actions"],
 ];
 
-export default function App() {
+export default function App({ onBackToChart }) {
   const [state, setState] = useState(null);
   const [expanded, setExpanded] = useState(null);
   const [ingesting, setIngesting] = useState(null); // {noteId, stages: {name: "pending|active|done"}}
@@ -102,6 +102,13 @@ export default function App() {
 
   return (
     <div className="app">
+      <div className="smart-context">
+        <span className="smart-context-badge">SMART on FHIR</span>
+        Launched from Meridian EHR with patient context — Howell, Isreal D. (MRN 004-72-9918)
+        {onBackToChart && (
+          <button className="smart-context-back" onClick={onBackToChart}>◂ Back to chart</button>
+        )}
+      </div>
       <header className="header">
         <h1><span>◆</span> Ownership Ledger</h1>
         <div className="patient-name">{state.patient.name}</div>

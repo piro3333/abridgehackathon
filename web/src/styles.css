@@ -33,6 +33,22 @@ button { font: inherit; cursor: pointer; }
 
 .app { max-width: 1440px; margin: 0 auto; padding: 16px 20px 60px; }
 
+/* ── SMART launch context strip ─────────── */
+.smart-context {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 11.5px; color: var(--ink-soft);
+  padding: 0 2px 8px;
+}
+.smart-context-badge {
+  background: var(--pcp-bg); color: var(--pcp);
+  font-size: 9.5px; font-weight: 700; letter-spacing: 0.6px;
+  border-radius: 3px; padding: 1px 6px;
+}
+.smart-context-back {
+  margin-left: auto; background: none; border: none;
+  color: var(--accent); font-size: 11.5px; padding: 0; text-decoration: underline;
+}
+
 /* ── Header ─────────────────────────────── */
 .header {
   background: var(--surface);

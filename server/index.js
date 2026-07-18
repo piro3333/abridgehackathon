@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import { loadState, saveState, resetState } from "./state.js";
+import { patient, ehrMedicationOrders, ehrScannedDocuments } from "../data/chart.js";
 import { runPipeline, decideAction } from "./pipeline.js";
 import { MODEL } from "./anthropic.js";
 
@@ -12,6 +13,10 @@ let state = loadState();
 let pipelineBusy = false;
 
 app.get("/api/state", (_req, res) => res.json(state));
+
+app.get("/api/ehr-chart", (_req, res) =>
+  res.json({ patient, orders: ehrMedicationOrders, documents: ehrScannedDocuments })
+);
 
 app.post("/api/reset", (_req, res) => {
   state = resetState();
