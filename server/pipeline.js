@@ -138,10 +138,11 @@ ${JSON.stringify(extraction, null, 2)}
 RECONCILIATION RESULT:
 ${JSON.stringify(reconciliation, null, 2)}
 
-TASK — ASSIGN OWNERSHIP. Output the COMPLETE updated ledger (every medication,
-including ones this note did not touch — carry those forward, preserving their
-existing id, ownership, owner, confidence, rationale and sources unless this
-note changes the picture). For each med assign exactly one state:
+TASK — ASSIGN OWNERSHIP. Output ledger_updates: ONLY the medications whose
+ledger entry changes because of this note (new meds, and existing meds whose
+status/ownership/owner/confidence/rationale should change). Untouched meds are
+carried forward automatically — do NOT re-emit them. For each updated med
+assign exactly one state:
 - pcp_owned: PCP is accountable
 - specialist_owned: a named specialist is accountable (owner = their name)
 - comanaged: split accountability (e.g. specialist titrates, PCP monitors) —
@@ -153,12 +154,13 @@ note changes the picture). For each med assign exactly one state:
 - retired: discontinued/superseded; keep in the ledger with status
   "discontinued" (or "stale-entry" for old duplicate chart entries).
 
-A med the specialist explicitly switched away from (e.g. losartan after a switch
-to lisinopril) is retired ONLY if the chain of communication to the patient is
-documented; if the note says the specialist changed it but there is no evidence
-the patient was told to stop the old med, mark the OLD med orphaned with a
-rationale explaining the substitution hazard — unless the note documents patient
-instruction, in which case retire it.
+Substitution rule: the NEW medication in a substitution belongs to the
+prescriber who made the switch (specialist_owned, high/medium confidence)
+unless the note explicitly hands it elsewhere — the ambiguity lives on the OLD
+med, not the new one. The OLD med is retired ONLY if the chain of communication
+to the patient is documented; if the specialist changed it but there is no
+evidence the patient was told to stop the old med, mark the OLD med orphaned
+with a rationale explaining the substitution hazard.
 Rules: ids are stable — reuse existing ledger ids; new meds get the
 reconciliation's proposed_id. Every entry carries at least one source
 (note_quote with noteId="${note.id}", fhir, or inference) and a one-sentence
@@ -166,13 +168,22 @@ rationale. Confidence reflects evidence quality: high = explicit statement,
 medium = reasonable reading, low = thin inference.`,
     schema: ownershipSchema,
     maxTokens: 12000,
+    thinking: "adaptive",
   });
 
-  // Apply the new ledger.
-  state.ledger = ownership.ledger.map((entry) => {
-    const prev = state.ledger.find((m) => m.id === entry.id);
-    return { ...prev, ...entry, fhirResourceId: prev?.fhirResourceId || entry.sources.find((s) => s.type === "fhir")?.detail || "" };
-  });
+  // Apply updates: changed entries replace by id, new meds append,
+  // untouched meds carry forward — nothing can be dropped.
+  for (const entry of ownership.ledger_updates) {
+    const idx = state.ledger.findIndex((m) => m.id === entry.id);
+    const prev = idx >= 0 ? state.ledger[idx] : undefined;
+    const merged = {
+      ...prev,
+      ...entry,
+      fhirResourceId: prev?.fhirResourceId || entry.sources.find((s) => s.type === "fhir")?.detail || "",
+    };
+    if (idx >= 0) state.ledger[idx] = merged;
+    else state.ledger.push(merged);
+  }
 
   // ── Stage 5: CONFLICT SCAN ─────────────────────────────────────────────────
   const conflictScan = await stage("conflicts", "Scan reconciled regimen for cross-prescriber conflicts", {
@@ -190,6 +201,10 @@ EXISTING CONFLICTS ALREADY ON FILE (do not duplicate; re-emit only if still
 applicable, keeping the same id):
 ${JSON.stringify(state.conflicts.filter((c) => !c.resolved), null, 2)}
 
+EXISTING MONITORING FLAGS ALREADY ON FILE (do NOT re-emit these or close
+variants of them — emit only genuinely NEW flags introduced by this note):
+${JSON.stringify(state.monitoringFlags.filter((f) => !f.resolved).map((f) => ({ id: f.id, title: f.title })), null, 2)}
+
 TASK — CONFLICT SCAN. Using the TRUE reconciled active regimen (ownership
 "pcp_owned"/"specialist_owned"/"comanaged"/"orphaned" with status "active" —
 NOT retired/stale entries), identify:
@@ -204,6 +219,7 @@ recent lab value they did not address (check the recentLabs). Each conflict and
 flag cites verbatim source_spans. Same-prescriber or trivial interactions do
 not belong here; keep the list high-signal.`,
     schema: conflictSchema,
+    thinking: "adaptive",
   });
 
   // Merge conflicts/flags by id (resolved ones stay resolved).
@@ -249,10 +265,12 @@ related_conflict_id / related_flag_id when it addresses one, and an on_approve
 effect list describing how the ledger should change once the physician approves
 and the message is "sent" (e.g. an orphaned metoprolol becomes comanaged with
 owner set once the clarifying message goes out; a substitution-hazard losartan
-becomes retired once the patient is told to stop it). Only draft actions that
-are genuinely needed now — typically 1-3 per note.`,
+becomes retired once the patient is told to stop it). Draft AT MOST 3 actions —
+pick the highest-stakes items introduced by THIS note; fold minor housekeeping
+(stale duplicates, documentation) into a single chart_note if needed. Keep
+message bodies under 120 words.`,
     schema: actionsSchema,
-    maxTokens: 10000,
+    maxTokens: 8000,
   });
 
   for (const a of actionDraft.actions) {

@@ -122,7 +122,7 @@ export const reconcileSchema = {
 export const ownershipSchema = {
   type: "object",
   properties: {
-    ledger: {
+    ledger_updates: {
       type: "array",
       items: {
         type: "object",
@@ -142,7 +142,7 @@ export const ownershipSchema = {
       },
     },
   },
-  required: ["ledger"],
+  required: ["ledger_updates"],
   additionalProperties: false,
 };
 

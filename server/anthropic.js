@@ -9,7 +9,7 @@ export const MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-5";
  * Structured outputs guarantee schema-valid JSON; we still parse defensively
  * and retry once on any failure (malformed output, transient API error).
  */
-export async function callStage({ stage, system, user, schema, maxTokens = 8000 }) {
+export async function callStage({ stage, system, user, schema, maxTokens = 8000, thinking = "off", effort = "medium" }) {
   const started = Date.now();
   let lastError;
   for (let attempt = 1; attempt <= 2; attempt++) {
@@ -19,7 +19,13 @@ export async function callStage({ stage, system, user, schema, maxTokens = 8000 
         max_tokens: maxTokens,
         system,
         messages: [{ role: "user", content: user }],
-        output_config: { format: { type: "json_schema", schema } },
+        // Mechanical stages run thinking-off for latency; clinical-reasoning
+        // stages use adaptive thinking with bounded effort.
+        thinking: thinking === "off" ? { type: "disabled" } : { type: "adaptive" },
+        output_config: {
+          format: { type: "json_schema", schema },
+          ...(thinking === "off" ? {} : { effort }),
+        },
       });
       if (response.stop_reason === "refusal") {
         throw new Error(`Stage ${stage}: model refused`);

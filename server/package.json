@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node index.js",
-    "cli": "node cli.js"
+    "start": "node --env-file-if-exists=../.env index.js",
+    "cli": "node --env-file-if-exists=../.env cli.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.112.3",
