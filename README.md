@@ -1,10 +1,10 @@
-# Ownership Ledger
+# Baton Rx
 
-**Cross-specialist medication ownership reconciliation for independent primary care.**
+**Cross-specialist medication ownership reconciliation for independent primary care — because every med handoff needs someone holding the baton.**
 
 Independent PCPs receive consult notes from outside specialists as unstructured faxes. Specialists change medications — but nobody reconciles **who owns each medication** afterward. Substitutions go uncommunicated, titration responsibility gets assumed by both sides (or neither), and cross-prescriber interactions slip through because no single system sees the whole regimen.
 
-Ownership Ledger is an agentic pipeline that ingests consult notes, reconciles them against the patient's FHIR record, and maintains a live ledger: every active medication assigned to an accountable clinician, with provenance, confidence, and flags for orphaned meds and cross-specialist conflicts. It then drafts the corrective actions — specialist message, patient message, chart note — for physician approval.
+Baton Rx is an agentic pipeline that ingests consult notes, reconciles them against the patient's FHIR record, and maintains a live ledger: every active medication assigned to an accountable clinician, with provenance, confidence, and flags for orphaned meds and cross-specialist conflicts. It then drafts the corrective actions — specialist message, patient message, chart note — for physician approval.
 
 > Epic flags a drug–drug interaction when both scripts live in one system. Here they live in two systems connected only by a fax. That's the gap this closes.
 
@@ -74,7 +74,7 @@ Prints each stage's structured output, then the resulting ledger, conflicts, and
 
 ## Demo script (3 min)
 
-0. **Open the mock EHR** (default route) — a generic patient chart ("Meridian EHR") showing the raw 22-row medication list: current orders, stale duplicates, hospital-discharge imports, and three unfiled outside faxes. This is what the PCP actually sees. Click the **Ownership Ledger** tile in the SmartApps rail — a mock SMART on FHIR launch with patient context.
+0. **Open the mock EHR** (default route) — a generic patient chart ("Meridian EHR") showing the raw 22-row medication list: current orders, stale duplicates, hospital-discharge imports, and three unfiled outside faxes. This is what the PCP actually sees. Click the **Baton Rx** tile in the SmartApps rail — a mock SMART on FHIR launch with patient context.
 1. **The ledger opens** on the stale chart: 9 "active" meds, including the duplicate simvastatin and the outdated metoprolol 50 mg, all low-confidence.
 2. **Ingest the cardiology note** — watch the five agent stages run live. Ledger updates with provenance: clopidogrel appears (specialist-owned), the losartan→lisinopril substitution is flagged, metoprolol becomes co-managed, and a patient-facing "stop taking losartan" action is drafted. The agent also raises the K⁺ 5.16 monitoring flag the cardiologist glossed over.
 3. **Ingest the GI note** — the conflict banner fires: **clopidogrel (Dr. Vasquez) × omeprazole (Dr. Chen)**, CYP2C19 mechanism, with a drafted message recommending the pantoprazole swap.

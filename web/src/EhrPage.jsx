@@ -143,7 +143,7 @@ export default function EhrPage({ onLaunch }) {
           <div className="ehr-rail-title">SmartApps</div>
           <button className="smart-tile featured" onClick={onLaunch}>
             <div className="smart-tile-badge">SMART on FHIR</div>
-            <div className="smart-tile-name">◆ Ownership Ledger</div>
+            <div className="smart-tile-name">⇄ Baton Rx</div>
             <div className="smart-tile-desc">
               Medication ownership reconciliation across outside prescribers
             </div>

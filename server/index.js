@@ -72,5 +72,5 @@ if (fs.existsSync(webDist)) {
 
 const PORT = process.env.PORT || 8787;
 app.listen(PORT, () => {
-  console.log(`Ownership Ledger server on http://localhost:${PORT} (model: ${MODEL})`);
+  console.log(`Baton Rx server on http://localhost:${PORT} (model: ${MODEL})`);
 });

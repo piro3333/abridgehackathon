@@ -103,7 +103,7 @@ export default function App({ onBackToChart }) {
   return (
     <div className="app">
       <div className="smart-context">
-        <span className="wordmark"><span className="wordmark-glyph">◆</span>Ownership Ledger</span>
+        <span className="wordmark"><span className="wordmark-glyph">⇄</span>Baton Rx</span>
         <span className="smart-context-badge">SMART on FHIR</span>
         <span>Launched from Meridian EHR · patient context: Howell, Isreal D. (MRN 004-72-9918)</span>
         {onBackToChart && (
