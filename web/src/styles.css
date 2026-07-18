@@ -128,78 +128,69 @@ button { font: inherit; cursor: pointer; }
   border-radius: 999px; padding: 2.5px 10px;
 }
 
-/* ── Alert banners ───────────────────────── */
-.conflict-banner {
+/* ── Alert groups ────────────────────────── */
+.alert-icon {
+  width: 34px; height: 34px; border-radius: 10px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  background: var(--danger-bg); color: var(--danger);
+}
+.banner-chevron { margin-left: auto; color: var(--ink-faint); font-size: 11px; }
+.sev-badge {
+  font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+  padding: 2px 7px; border-radius: 999px; flex: none;
+}
+.sev-badge.high { color: var(--danger); background: var(--danger-bg); }
+.sev-badge.moderate { color: var(--orphan); background: var(--orphan-bg); }
+.sev-badge.low { color: var(--ink-soft); background: var(--bg); }
+
+/* Cross-prescriber conflict group (compact rows, expandable) */
+.conflict-group {
   margin-top: 14px;
   background: var(--surface);
   border: 1px solid var(--danger-line);
   border-radius: var(--radius);
   box-shadow: var(--shadow-card);
-  padding: 13px 16px 13px 14px;
-  display: grid;
-  grid-template-columns: 34px 1fr;
-  gap: 4px 12px;
-  position: relative;
   overflow: hidden;
 }
-.conflict-banner::before {
-  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
-  background: var(--danger);
+.conflict-group-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 16px;
+  font-size: 12px; font-weight: 700; color: var(--danger);
+  border-bottom: 1px solid var(--line);
+  background: var(--danger-bg);
 }
-.conflict-banner > *:not(.alert-icon) { grid-column: 2; }
-.alert-icon {
-  grid-column: 1; grid-row: 1; align-self: start;
-  width: 34px; height: 34px; border-radius: 10px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 16px;
-  background: var(--danger-bg); color: var(--danger);
+.alert-icon.sm.danger { background: #fff; color: var(--danger); }
+.group-count {
+  margin-left: 2px; font-weight: 600; color: var(--danger);
+  background: #fff; border-radius: 999px; padding: 0 8px; font-size: 11px;
 }
-.banner-headline {
-  background: none; border: none; padding: 0; text-align: left;
-  display: flex; align-items: center; gap: 9px; width: 100%;
+.issue-row { border-bottom: 1px solid var(--line); }
+.issue-row:last-child { border-bottom: none; }
+.issue-row-head {
+  width: 100%; background: none; border: none; text-align: left;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 16px; font: inherit;
+  transition: background 0.1s ease;
 }
-.banner-chevron { margin-left: auto; color: var(--ink-faint); font-size: 11px; }
-.sev-badge {
+.issue-row-head:hover { background: #fbfcfd; }
+.issue-row-title { font-size: 12.5px; font-weight: 600; color: var(--ink); flex: 1; min-width: 0; }
+.issue-row.resolved .issue-row-title { color: var(--ink-faint); font-weight: 500; }
+.issue-check { color: var(--ok); font-weight: 700; font-size: 12px; width: 8px; flex: none; text-align: center; }
+.resolved-tag {
   font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
-  padding: 2px 7px; border-radius: 999px;
+  padding: 2px 7px; border-radius: 999px; flex: none;
+  color: var(--ok); background: var(--ok-bg);
 }
-.sev-badge.high { color: var(--danger); background: var(--danger-bg); }
-.sev-badge.moderate { color: var(--orphan); background: var(--orphan-bg); }
-.sev-badge.low { color: var(--ink-soft); background: var(--bg); }
-.conflict-banner.collapsed { padding-bottom: 13px; }
-.conflict-banner.collapsed .who { padding-bottom: 0; }
-.conflict-banner h3 { margin: 0; font-size: 13.5px; font-weight: 700; color: var(--danger); letter-spacing: -0.1px; }
-.conflict-banner .who { font-size: 12.5px; color: var(--ink); }
-.conflict-banner .prescribers { font-weight: 600; }
-.conflict-banner .mechanism { color: var(--ink-soft); font-size: 12.5px; }
-.conflict-banner .rec { font-size: 12.5px; color: var(--ink); }
-.conflict-banner .rec b { color: var(--primary-deep); }
-.conflict-banner + .conflict-banner { margin-top: 8px; }
-.banner-resolved { border-color: var(--line); opacity: 0.7; }
-.banner-resolved::before { background: var(--ok); }
-.banner-resolved h3 { color: var(--ok); }
-.banner-resolved .alert-icon { background: var(--ok-bg); color: var(--ok); }
-
-.flag-banner {
-  margin-top: 8px;
-  background: var(--surface);
-  border: 1px solid var(--orphan-line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
-  padding: 10px 16px 10px 14px;
-  display: grid; grid-template-columns: 28px 1fr; gap: 0 12px;
-  position: relative; overflow: hidden;
+.issue-row-detail {
+  padding: 2px 16px 12px 34px;
+  animation: resultin 0.2s ease;
 }
-.flag-banner::before {
-  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
-  background: var(--orphan);
-}
-.flag-banner .alert-icon {
-  grid-row: span 2; width: 28px; height: 28px; border-radius: 8px; font-size: 13px;
-  background: var(--orphan-bg); color: var(--orphan);
-}
-.flag-banner h3 { margin: 0; font-size: 12.5px; font-weight: 700; color: var(--orphan); }
-.flag-banner div:last-child { font-size: 12.5px; color: var(--ink-soft); }
+.issue-row-detail .who { font-size: 12.5px; color: var(--ink); margin-bottom: 4px; }
+.issue-row-detail .prescribers { font-weight: 600; }
+.issue-row-detail .mechanism { color: var(--ink-soft); font-size: 12.5px; margin-bottom: 4px; }
+.issue-row-detail .rec { font-size: 12.5px; color: var(--ink); }
+.issue-row-detail .rec b { color: var(--primary-deep); }
 
 /* ── Triage summary strip ────────────────── */
 .triage {

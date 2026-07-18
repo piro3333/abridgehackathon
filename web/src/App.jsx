@@ -206,16 +206,9 @@ export default function App({ onBackToChart }) {
         </div>
       )}
 
-      {openConflicts.map((c, i) => (
-        <ConflictCard key={c.id} conflict={c} defaultOpen={i === 0} />
-      ))}
-      {resolvedConflicts.map((c) => (
-        <div className="conflict-banner banner-resolved" key={c.id}>
-          <div className="alert-icon">✓</div>
-          <h3>Resolved — {c.title}</h3>
-          <div className="who"><span className="prescribers">{c.prescribers.join(" × ")}</span></div>
-        </div>
-      ))}
+      {(openConflicts.length > 0 || resolvedConflicts.length > 0) && (
+        <ConflictGroup conflicts={openConflicts} resolved={resolvedConflicts} />
+      )}
 
       {openFlags.length > 0 && <FlagGroup flags={openFlags} />}
 
@@ -418,26 +411,50 @@ const ACTION_TYPE_LABEL = {
   chart_note: "Chart note",
 };
 
-function ConflictCard({ conflict: c, defaultOpen }) {
-  const [open, setOpen] = useState(defaultOpen);
-  return (
-    <div className={`conflict-banner ${open ? "" : "collapsed"}`}>
-      <div className="alert-icon">⚠</div>
-      <button className="banner-headline" onClick={() => setOpen((o) => !o)}>
-        <h3>Conflict — {c.title}</h3>
-        <span className={`sev-badge ${c.severity}`}>{c.severity}</span>
-        <span className="banner-chevron">{open ? "▾" : "▸"}</span>
-      </button>
-      <div className="who">
-        <span className="prescribers">{c.prescribers.join(" × ")}</span>
-        {" · "}{c.medications.join(" + ")}
+function ConflictGroup({ conflicts, resolved }) {
+  const [openId, setOpenId] = useState(null);
+
+  const renderRow = (c, isResolved) => {
+    const open = openId === c.id;
+    return (
+      <div className={`issue-row ${open ? "open" : ""} ${isResolved ? "resolved" : ""}`} key={c.id}>
+        <button className="issue-row-head" onClick={() => setOpenId(open ? null : c.id)}>
+          {isResolved ? (
+            <span className="issue-check">✓</span>
+          ) : (
+            <span className={`sev-dot ${c.severity}`} />
+          )}
+          <span className="issue-row-title">{c.title}</span>
+          {isResolved ? (
+            <span className="resolved-tag">resolved</span>
+          ) : (
+            <span className={`sev-badge ${c.severity}`}>{c.severity}</span>
+          )}
+          <span className="banner-chevron">{open ? "▾" : "▸"}</span>
+        </button>
+        {open && (
+          <div className="issue-row-detail">
+            <div className="who">
+              <span className="prescribers">{c.prescribers.join(" × ")}</span>
+              {" · "}{c.medications.join(" + ")}
+            </div>
+            <div className="mechanism">{c.mechanism}</div>
+            <div className="rec"><b>Recommendation:</b> {c.recommendation}</div>
+          </div>
+        )}
       </div>
-      {open && (
-        <>
-          <div className="mechanism">{c.mechanism}</div>
-          <div className="rec"><b>Recommendation:</b> {c.recommendation}</div>
-        </>
-      )}
+    );
+  };
+
+  return (
+    <div className="conflict-group">
+      <div className="conflict-group-head">
+        <span className="alert-icon sm danger">⚠</span>
+        Cross-prescriber conflicts
+        {conflicts.length > 0 && <span className="group-count">{conflicts.length}</span>}
+      </div>
+      {conflicts.map((c) => renderRow(c, false))}
+      {resolved.map((c) => renderRow(c, true))}
     </div>
   );
 }
