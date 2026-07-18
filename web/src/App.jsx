@@ -524,11 +524,9 @@ function FlagGroup({ flags }) {
 }
 
 function ActionCard({ action, editing, onStartEdit, onEditChange, onApprove, onDismiss }) {
-  // Only one action is visible at a time (pager), so show its draft by default.
-  const [showBody, setShowBody] = useState(true);
-  const expanded = showBody || !!editing;
+  // Only one action is visible at a time (pager), so the draft is always shown.
   return (
-    <div className={`action-card ${expanded ? "expanded" : ""}`}>
+    <div className="action-card expanded">
       <div className="action-head">
         <span className={`action-type ${action.type}`}>{ACTION_TYPE_LABEL[action.type] || action.type}</span>
         <div className="action-subject">{action.subject}</div>
@@ -542,16 +540,11 @@ function ActionCard({ action, editing, onStartEdit, onEditChange, onApprove, onD
           onChange={(e) => onEditChange(e.target.value)}
         />
       ) : (
-        showBody && <div className="action-body">{action.body}</div>
+        <div className="action-body">{action.body}</div>
       )}
       <div className="action-buttons">
         <button className="btn-approve" onClick={onApprove}>Approve &amp; send</button>
-        {!editing && (
-          <button className="btn-ghost" onClick={() => setShowBody((s) => !s)}>
-            {showBody ? "Hide draft" : "View draft"}
-          </button>
-        )}
-        <button className="btn-edit" onClick={() => { setShowBody(true); onStartEdit(); }}>Edit</button>
+        <button className="btn-edit" onClick={onStartEdit}>Edit</button>
         <button className="btn-dismiss" onClick={onDismiss}>Dismiss</button>
       </div>
     </div>
