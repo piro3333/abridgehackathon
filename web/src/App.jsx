@@ -259,28 +259,34 @@ export default function App({ onBackToChart }) {
           <div className="panel">
             <div className="panel-title">Incoming consult notes</div>
             <div className="note-list">
-              {state.notes.map((n) => (
-                <div className="note-item" key={n.id}>
-                  <div className="nl">
-                    <div className="nl-title">{n.label}</div>
-                    <div className="nl-meta">
-                      {n.date} · via {n.receivedVia} ·{" "}
-                      <button className="view-link" onClick={() => setNoteModal({ noteId: n.id })}>view note</button>
+              {state.notes.map((n) => {
+                const running = ingesting?.noteId === n.id;
+                return (
+                  <div className={`note-block ${running ? "running" : ""}`} key={n.id}>
+                    <div className="note-item">
+                      <div className="nl">
+                        <div className="nl-title">{n.label}</div>
+                        <div className="nl-meta">
+                          {n.date} · via {n.receivedVia} ·{" "}
+                          <button className="view-link" onClick={() => setNoteModal({ noteId: n.id })}>view note</button>
+                        </div>
+                      </div>
+                      {n.processed ? (
+                        <span className="processed-tag">✓ reconciled</span>
+                      ) : (
+                        <button
+                          className="ingest-btn"
+                          disabled={!!ingesting}
+                          onClick={() => ingest(n.id)}
+                        >
+                          {running ? "Processing…" : "Ingest ▸"}
+                        </button>
+                      )}
                     </div>
+                    {running && <AgentRunInline run={ingesting} />}
                   </div>
-                  {n.processed ? (
-                    <span className="processed-tag">✓ reconciled</span>
-                  ) : (
-                    <button
-                      className="ingest-btn"
-                      disabled={!!ingesting}
-                      onClick={() => ingest(n.id)}
-                    >
-                      {ingesting?.noteId === n.id ? "Processing…" : "Ingest ▸"}
-                    </button>
-                  )}
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 
@@ -330,8 +336,6 @@ export default function App({ onBackToChart }) {
           </div>
         )}
       </div>
-
-      {ingesting && <AgentRunOverlay run={ingesting} />}
 
       {noteModal && (
         <NoteModal
@@ -497,61 +501,48 @@ function ActionCard({ action, editing, onStartEdit, onEditChange, onApprove, onD
   );
 }
 
-function AgentRunOverlay({ run }) {
+function AgentRunInline({ run }) {
   const doneCount = STAGES.filter(([s]) => run.stages[s] === "done").length;
   const pct = run.complete ? 100 : Math.round((doneCount / STAGES.length) * 100);
   return (
-    <div className="agent-overlay">
-      <div className="agent-card">
-        <div className="agent-head">
-          <span className="agent-glyph">⇄</span>
-          <div>
-            <div className="agent-title">
-              Baton&nbsp;Rx Agent
-              <span className="agent-live">
-                <span className="agent-live-dot" />
-                {run.complete ? "complete" : "reasoning"}
+    <div className="run-inline">
+      <div className="run-head">
+        <span className="run-glyph">⇄</span>
+        <span className="run-title">Baton&nbsp;Rx Agent</span>
+        <span className="run-live">
+          <span className="run-live-dot" />
+          {run.complete ? "complete" : "reasoning"}
+        </span>
+        <span className="run-count">{doneCount}/{STAGES.length}</span>
+      </div>
+
+      <div className="run-track">
+        <div className="run-fill" style={{ width: `${pct}%` }} />
+      </div>
+
+      <div className="run-stages">
+        {STAGES.map(([s, label], i) => {
+          const st = run.stages[s] || "pending";
+          const result = run.results[s];
+          return (
+            <div key={s} className={`run-stage ${st}`}>
+              <span className="run-stage-icon">
+                {st === "active" ? (
+                  <span className="run-spinner" />
+                ) : st === "done" ? (
+                  <span className="run-check">✓</span>
+                ) : (
+                  <span className="run-num">{i + 1}</span>
+                )}
               </span>
-            </div>
-            <div className="agent-sub">Reconciling {run.noteLabel}</div>
-          </div>
-          <div className="agent-step-count">{doneCount}/{STAGES.length}</div>
-        </div>
-
-        <div className="agent-progress-track">
-          <div className="agent-progress-fill" style={{ width: `${pct}%` }} />
-        </div>
-
-        <div className="agent-stages">
-          {STAGES.map(([s, label], i) => {
-            const st = run.stages[s] || "pending";
-            const result = run.results[s];
-            return (
-              <div key={s} className={`agent-stage ${st}`}>
-                <div className="agent-stage-icon">
-                  {st === "active" ? (
-                    <span className="agent-spinner" />
-                  ) : st === "done" ? (
-                    <span className="agent-check">✓</span>
-                  ) : (
-                    <span className="agent-num">{i + 1}</span>
-                  )}
-                </div>
-                <div className="agent-stage-body">
-                  <div className="agent-stage-label">{label}</div>
-                  {st === "done" && result && (
-                    <div className="agent-stage-result">{result}</div>
-                  )}
-                  {st === "active" && <div className="agent-stage-result muted">working…</div>}
-                </div>
+              <div className="run-stage-body">
+                <div className="run-stage-label">{label}</div>
+                {st === "done" && result && <div className="run-stage-result">{result}</div>}
+                {st === "active" && <div className="run-stage-result muted">working…</div>}
               </div>
-            );
-          })}
-        </div>
-
-        <div className="agent-foot">
-          Structured JSON validated between every step · every claim carries a verbatim source
-        </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
