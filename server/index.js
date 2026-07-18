@@ -1,5 +1,8 @@
 import express from "express";
 import cors from "cors";
+import path from "path";
+import fs from "fs";
+import { fileURLToPath } from "url";
 import { loadState, saveState, resetState } from "./state.js";
 import { patient, ehrMedicationOrders, ehrScannedDocuments } from "../data/chart.js";
 import { runPipeline, decideAction } from "./pipeline.js";
@@ -59,6 +62,13 @@ app.post("/api/actions/:id/decide", (req, res) => {
     res.status(400).json({ error: err.message });
   }
 });
+
+// Serve the built frontend when web/dist exists (production / Railway).
+const webDist = path.join(path.dirname(fileURLToPath(import.meta.url)), "../web/dist");
+if (fs.existsSync(webDist)) {
+  app.use(express.static(webDist));
+  app.get(/^\/(?!api\/).*/, (_req, res) => res.sendFile(path.join(webDist, "index.html")));
+}
 
 const PORT = process.env.PORT || 8787;
 app.listen(PORT, () => {
