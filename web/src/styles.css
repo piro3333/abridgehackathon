@@ -146,13 +146,28 @@ button { font: inherit; cursor: pointer; }
   content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
   background: var(--danger);
 }
+.conflict-banner > *:not(.alert-icon) { grid-column: 2; }
 .alert-icon {
-  grid-row: span 4;
+  grid-column: 1; grid-row: 1; align-self: start;
   width: 34px; height: 34px; border-radius: 10px;
   display: flex; align-items: center; justify-content: center;
   font-size: 16px;
   background: var(--danger-bg); color: var(--danger);
 }
+.banner-headline {
+  background: none; border: none; padding: 0; text-align: left;
+  display: flex; align-items: center; gap: 9px; width: 100%;
+}
+.banner-chevron { margin-left: auto; color: var(--ink-faint); font-size: 11px; }
+.sev-badge {
+  font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+  padding: 2px 7px; border-radius: 999px;
+}
+.sev-badge.high { color: var(--danger); background: var(--danger-bg); }
+.sev-badge.moderate { color: var(--orphan); background: var(--orphan-bg); }
+.sev-badge.low { color: var(--ink-soft); background: var(--bg); }
+.conflict-banner.collapsed { padding-bottom: 13px; }
+.conflict-banner.collapsed .who { padding-bottom: 0; }
 .conflict-banner h3 { margin: 0; font-size: 13.5px; font-weight: 700; color: var(--danger); letter-spacing: -0.1px; }
 .conflict-banner .who { font-size: 12.5px; color: var(--ink); }
 .conflict-banner .prescribers { font-weight: 600; }
@@ -185,6 +200,68 @@ button { font: inherit; cursor: pointer; }
 }
 .flag-banner h3 { margin: 0; font-size: 12.5px; font-weight: 700; color: var(--orphan); }
 .flag-banner div:last-child { font-size: 12.5px; color: var(--ink-soft); }
+
+/* ── Triage summary strip ────────────────── */
+.triage {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  margin-top: 14px;
+}
+.triage-label {
+  font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.9px;
+  color: var(--ink-faint); margin-right: 2px;
+}
+.triage-item {
+  font-size: 12px; font-weight: 600;
+  padding: 4px 11px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--line);
+  color: var(--ink-soft); box-shadow: var(--shadow-card);
+}
+.triage-item.danger { color: var(--danger); border-color: var(--danger-line); background: var(--danger-bg); }
+.triage-item.warn { color: var(--orphan); border-color: var(--orphan-line); background: var(--orphan-bg); }
+.triage-item.ok { color: var(--ok); border-color: #cfe3d2; background: var(--ok-bg); }
+
+/* ── Monitoring flag group (collapsible) ─── */
+.flag-group {
+  margin-top: 8px;
+  background: var(--surface);
+  border: 1px solid var(--orphan-line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+.flag-group-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 16px;
+  font-size: 12px; font-weight: 700; color: var(--orphan);
+  border-bottom: 1px solid var(--line);
+  background: var(--orphan-bg);
+}
+.alert-icon.sm {
+  width: 20px; height: 20px; border-radius: 6px; font-size: 11px;
+  background: #fff; color: var(--orphan); grid-row: auto;
+}
+.flag-group-count {
+  margin-left: 2px; font-weight: 600; color: var(--orphan);
+  background: #fff; border-radius: 999px; padding: 0 8px; font-size: 11px;
+}
+.flag-row { border-bottom: 1px solid var(--line); }
+.flag-row:last-child { border-bottom: none; }
+.flag-row-head {
+  width: 100%; background: none; border: none; text-align: left;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 16px; font: inherit;
+  transition: background 0.1s ease;
+}
+.flag-row-head:hover { background: #fbfcfd; }
+.sev-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.sev-dot.high { background: var(--danger); }
+.sev-dot.moderate { background: var(--orphan); }
+.sev-dot.low { background: var(--ink-faint); }
+.flag-row-title { font-size: 12.5px; font-weight: 600; color: var(--ink); flex: 1; min-width: 0; }
+.flag-row-detail {
+  padding: 0 16px 12px 44px; font-size: 12.5px; color: var(--ink-soft); line-height: 1.55;
+  animation: resultin 0.2s ease;
+}
 
 /* ── Layout ──────────────────────────────── */
 .main { display: grid; grid-template-columns: minmax(0, 1fr) 384px; gap: 16px; margin-top: 16px; align-items: start; }
@@ -440,7 +517,13 @@ tr.evidence td {
 }
 .action-type.message_to_patient { color: var(--coman); }
 .action-type.chart_note { color: var(--ink-soft); }
-.action-subject { font-weight: 650; margin: 3px 0 1px; font-size: 13px; letter-spacing: -0.1px; }
+.action-type {
+  display: inline-block;
+  padding: 2px 8px; border-radius: 5px; background: var(--spec-bg);
+}
+.action-type.message_to_patient { background: var(--coman-bg); }
+.action-type.chart_note { background: var(--retired-bg); }
+.action-subject { font-weight: 650; margin: 5px 0 1px; font-size: 13px; letter-spacing: -0.1px; }
 .action-recipient { font-size: 11.5px; color: var(--ink-faint); }
 .action-body {
   white-space: pre-wrap;
@@ -455,8 +538,14 @@ tr.evidence td {
   padding: 10px 12px; margin: 8px 0 6px; outline: none;
   line-height: 1.55;
 }
-.action-reason { font-size: 11.5px; color: var(--ink-faint); font-style: italic; }
-.action-buttons { display: flex; gap: 8px; margin-top: 10px; }
+.action-reason { font-size: 11.5px; color: var(--ink-soft); font-style: italic; margin-top: 5px; }
+.action-buttons { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.btn-ghost {
+  background: none; border: 1px solid var(--line-strong); border-radius: 8px;
+  padding: 6px 12px; font-size: 12px; color: var(--ink-soft); font-weight: 500;
+  transition: all 0.12s ease;
+}
+.btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
 .btn-approve {
   background: var(--ok); color: #fff; border: none; border-radius: 8px;
   padding: 6px 16px; font-weight: 600; font-size: 12px;

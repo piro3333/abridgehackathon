@@ -138,11 +138,25 @@ export default function App({ onBackToChart }) {
 
   if (!state) return <div className="app">Loading…</div>;
 
-  const openConflicts = state.conflicts.filter((c) => !c.resolved);
+  const sevRank = (s) => ({ high: 0, moderate: 1, low: 2 }[s] ?? 1);
+  const openConflicts = state.conflicts
+    .filter((c) => !c.resolved)
+    .sort((a, b) => sevRank(a.severity) - sevRank(b.severity));
   const resolvedConflicts = state.conflicts.filter((c) => c.resolved);
-  const openFlags = state.monitoringFlags.filter((f) => !f.resolved);
+  const openFlags = state.monitoringFlags
+    .filter((f) => !f.resolved)
+    .sort((a, b) => sevRank(a.severity) - sevRank(b.severity));
   const pendingActions = state.actions.filter((a) => a.status === "pending");
   const decidedActions = state.actions.filter((a) => a.status !== "pending");
+  // Sort actions: patient safety first, then conflict-resolving, then flags, then documentation.
+  const actionPriority = (a) => {
+    if (a.type === "message_to_patient") return 0;
+    if (a.related_conflict_id) return 1;
+    if (a.related_flag_id) return 2;
+    if (a.type === "chart_note") return 4;
+    return 3;
+  };
+  const sortedPending = [...pendingActions].sort((a, b) => actionPriority(a) - actionPriority(b));
 
   const activeMeds = state.ledger.filter((m) => m.ownership !== "retired");
   const retiredMeds = state.ledger.filter((m) => m.ownership === "retired");
@@ -174,17 +188,26 @@ export default function App({ onBackToChart }) {
         </div>
       </header>
 
-      {openConflicts.map((c) => (
-        <div className="conflict-banner" key={c.id}>
-          <div className="alert-icon">⚠</div>
-          <h3>Conflict — {c.title}</h3>
-          <div className="who">
-            <span className="prescribers">{c.prescribers.join(" × ")}</span>
-            {" · "}{c.medications.join(" + ")}
-          </div>
-          <div className="mechanism">{c.mechanism}</div>
-          <div className="rec"><b>Recommendation:</b> {c.recommendation}</div>
+      {(openConflicts.length > 0 || openFlags.length > 0 || pendingActions.length > 0) && (
+        <div className="triage">
+          <span className="triage-label">Needs attention</span>
+          {openConflicts.length > 0 && (
+            <span className="triage-item danger">⚠ {openConflicts.length} cross-prescriber conflict{openConflicts.length === 1 ? "" : "s"}</span>
+          )}
+          {openFlags.length > 0 && (
+            <span className="triage-item warn">⚑ {openFlags.length} monitoring flag{openFlags.length === 1 ? "" : "s"}</span>
+          )}
+          {pendingActions.length > 0 && (
+            <span className="triage-item">✎ {pendingActions.length} action{pendingActions.length === 1 ? "" : "s"} to review</span>
+          )}
+          {resolvedConflicts.length > 0 && (
+            <span className="triage-item ok">✓ {resolvedConflicts.length} resolved</span>
+          )}
         </div>
+      )}
+
+      {openConflicts.map((c, i) => (
+        <ConflictCard key={c.id} conflict={c} defaultOpen={i === 0} />
       ))}
       {resolvedConflicts.map((c) => (
         <div className="conflict-banner banner-resolved" key={c.id}>
@@ -193,13 +216,8 @@ export default function App({ onBackToChart }) {
           <div className="who"><span className="prescribers">{c.prescribers.join(" × ")}</span></div>
         </div>
       ))}
-      {openFlags.map((f) => (
-        <div className="flag-banner" key={f.id}>
-          <div className="alert-icon">⚑</div>
-          <h3>{f.title}</h3>
-          <div>{f.detail}</div>
-        </div>
-      ))}
+
+      {openFlags.length > 0 && <FlagGroup flags={openFlags} />}
 
       <div className="main">
         {/* ── Ledger ── */}
@@ -271,7 +289,7 @@ export default function App({ onBackToChart }) {
             {pendingActions.length === 0 && decidedActions.length === 0 && (
               <div className="empty">No actions pending. Ingest a consult note to generate recommendations.</div>
             )}
-            {pendingActions.map((a) => (
+            {sortedPending.map((a) => (
               <ActionCard
                 key={a.id}
                 action={a}
@@ -390,12 +408,72 @@ function LedgerRow({ med, fresh, expanded, onToggle, onQuoteClick, noteById }) {
   );
 }
 
-function ActionCard({ action, editing, onStartEdit, onEditChange, onApprove, onDismiss }) {
+const ACTION_TYPE_LABEL = {
+  message_to_patient: "Patient message",
+  message_to_specialist: "Specialist message",
+  chart_note: "Chart note",
+};
+
+function ConflictCard({ conflict: c, defaultOpen }) {
+  const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className="action-card">
-      <span className={`action-type ${action.type}`}>{action.type.replaceAll("_", " ")}</span>
-      <div className="action-subject">{action.subject}</div>
-      <div className="action-recipient">To: {action.recipient}</div>
+    <div className={`conflict-banner ${open ? "" : "collapsed"}`}>
+      <div className="alert-icon">⚠</div>
+      <button className="banner-headline" onClick={() => setOpen((o) => !o)}>
+        <h3>Conflict — {c.title}</h3>
+        <span className={`sev-badge ${c.severity}`}>{c.severity}</span>
+        <span className="banner-chevron">{open ? "▾" : "▸"}</span>
+      </button>
+      <div className="who">
+        <span className="prescribers">{c.prescribers.join(" × ")}</span>
+        {" · "}{c.medications.join(" + ")}
+      </div>
+      {open && (
+        <>
+          <div className="mechanism">{c.mechanism}</div>
+          <div className="rec"><b>Recommendation:</b> {c.recommendation}</div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function FlagGroup({ flags }) {
+  const [openId, setOpenId] = useState(null);
+  return (
+    <div className="flag-group">
+      <div className="flag-group-head">
+        <span className="alert-icon sm">⚑</span>
+        Monitoring flags <span className="flag-group-count">{flags.length}</span>
+      </div>
+      {flags.map((f) => {
+        const open = openId === f.id;
+        return (
+          <div className={`flag-row ${open ? "open" : ""}`} key={f.id}>
+            <button className="flag-row-head" onClick={() => setOpenId(open ? null : f.id)}>
+              <span className={`sev-dot ${f.severity}`} />
+              <span className="flag-row-title">{f.title}</span>
+              <span className="banner-chevron">{open ? "▾" : "▸"}</span>
+            </button>
+            {open && <div className="flag-row-detail">{f.detail}</div>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function ActionCard({ action, editing, onStartEdit, onEditChange, onApprove, onDismiss }) {
+  const [showBody, setShowBody] = useState(false);
+  const expanded = showBody || !!editing;
+  return (
+    <div className={`action-card ${expanded ? "expanded" : ""}`}>
+      <div className="action-head">
+        <span className={`action-type ${action.type}`}>{ACTION_TYPE_LABEL[action.type] || action.type}</span>
+        <div className="action-subject">{action.subject}</div>
+        <div className="action-recipient">To: {action.recipient || "chart"}</div>
+      </div>
+      <div className="action-reason">{action.reason}</div>
       {editing ? (
         <textarea
           className="action-body-edit"
@@ -403,12 +481,16 @@ function ActionCard({ action, editing, onStartEdit, onEditChange, onApprove, onD
           onChange={(e) => onEditChange(e.target.value)}
         />
       ) : (
-        <div className="action-body">{action.body}</div>
+        showBody && <div className="action-body">{action.body}</div>
       )}
-      <div className="action-reason">{action.reason}</div>
       <div className="action-buttons">
         <button className="btn-approve" onClick={onApprove}>Approve &amp; send</button>
-        <button className="btn-edit" onClick={onStartEdit}>Edit</button>
+        {!editing && (
+          <button className="btn-ghost" onClick={() => setShowBody((s) => !s)}>
+            {showBody ? "Hide draft" : "View draft"}
+          </button>
+        )}
+        <button className="btn-edit" onClick={() => { setShowBody(true); onStartEdit(); }}>Edit</button>
         <button className="btn-dismiss" onClick={onDismiss}>Dismiss</button>
       </div>
     </div>
