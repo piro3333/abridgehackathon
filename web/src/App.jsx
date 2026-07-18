@@ -172,6 +172,9 @@ export default function App({ onBackToChart }) {
         <span className="wordmark"><span className="wordmark-glyph">⇄</span>Baton Rx</span>
         <span className="smart-context-badge">SMART on FHIR</span>
         <span>Launched from Meridian EHR · patient context: Howell, Isreal D. (MRN 004-72-9918)</span>
+        <button className="topbar-link" onClick={() => (window.location.hash = "#/evals")}>
+          Evaluation framework
+        </button>
         {onBackToChart && (
           <button className="smart-context-back" onClick={onBackToChart}>◂ Back to chart</button>
         )}

@@ -87,6 +87,80 @@ button { font: inherit; cursor: pointer; }
   transition: all 0.12s ease;
 }
 .smart-context-back:hover { border-color: var(--primary); color: var(--primary); }
+.topbar-link {
+  margin-left: auto;
+  background: none; border: none; padding: 0;
+  color: var(--ink-soft); font-size: 12px; font-weight: 500;
+  text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px;
+  transition: color 0.12s ease;
+}
+.topbar-link:hover { color: var(--primary); }
+.topbar-link + .smart-context-back { margin-left: 14px; }
+
+/* ── Evaluation framework page ───────────── */
+.eval-head { align-items: flex-start; }
+.draft-tag {
+  margin-left: 12px; vertical-align: middle;
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
+  color: var(--orphan); background: var(--orphan-bg);
+  border: 1px solid var(--orphan-line);
+  border-radius: 999px; padding: 2.5px 9px;
+}
+.eval-subtitle { max-width: 860px; margin-top: 4px; line-height: 1.55; }
+.eval-principles {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+  margin-top: 14px;
+}
+.eval-principle {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: var(--shadow-card);
+  padding: 13px 15px;
+  border-top: 3px solid var(--primary);
+}
+.eval-principle-title { font-size: 13px; font-weight: 700; letter-spacing: -0.1px; }
+.eval-principle-detail { font-size: 12px; color: var(--ink-soft); margin-top: 4px; line-height: 1.5; }
+.eval-section { margin-top: 14px; }
+.eval-table td { font-size: 12.5px; }
+.eval-stage-name { font-weight: 650; white-space: nowrap; }
+.eval-method { color: var(--ink-soft); }
+.eval-metric { color: var(--primary-deep); font-weight: 500; }
+.eval-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+.eval-two-col .eval-section { margin-top: 14px; }
+.eval-severity { padding: 6px 0; }
+.eval-sev-row {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 10px 18px; border-bottom: 1px solid var(--line);
+}
+.eval-sev-row:last-child { border-bottom: none; }
+.eval-sev-badge {
+  flex: none; margin-top: 1px;
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
+  border-radius: 999px; padding: 3px 10px;
+}
+.eval-sev-badge.danger { color: var(--danger); background: var(--danger-bg); }
+.eval-sev-badge.warn { color: var(--orphan); background: var(--orphan-bg); }
+.eval-sev-badge.muted { color: var(--ink-soft); background: var(--retired-bg); }
+.eval-sev-def { font-size: 12.5px; font-weight: 600; }
+.eval-sev-ex { font-size: 12px; color: var(--ink-soft); margin-top: 2px; line-height: 1.5; }
+.eval-adjudication { padding: 10px 18px 14px; }
+.eval-adj-intro { font-size: 12.5px; color: var(--ink-soft); margin: 4px 0 10px; line-height: 1.55; }
+.eval-adj-row {
+  display: flex; gap: 10px; align-items: baseline;
+  padding: 5px 0;
+}
+.eval-adj-name {
+  flex: none; width: 88px;
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+  color: var(--primary-deep);
+}
+.eval-adj-detail { font-size: 12.5px; color: var(--ink); }
+.eval-worked { padding: 12px 18px 16px; }
+.eval-worked-label { font-size: 12.5px; font-weight: 650; margin-bottom: 8px; }
+.eval-worked-summary { font-size: 12.5px; color: var(--ink-soft); margin: 10px 0 0; line-height: 1.55; }
+@media (max-width: 1000px) {
+  .eval-principles { grid-template-columns: 1fr 1fr; }
+  .eval-two-col { grid-template-columns: 1fr; }
+}
 
 /* ── Patient header card ─────────────────── */
 .header {
