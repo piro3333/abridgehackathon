@@ -62,6 +62,7 @@ export default function App({ onBackToChart }) {
   const [ingesting, setIngesting] = useState(null); // {noteId, stages: {name: "pending|active|done"}}
   const [noteModal, setNoteModal] = useState(null); // {noteId, highlight}
   const [editing, setEditing] = useState(null); // {actionId, body}
+  const [actionPage, setActionPage] = useState(0); // index into sortedPending
   const [showDebug, setShowDebug] = useState(false);
   const [toast, setToast] = useState(null);
   const [freshMeds, setFreshMeds] = useState([]);
@@ -157,6 +158,9 @@ export default function App({ onBackToChart }) {
     return 3;
   };
   const sortedPending = [...pendingActions].sort((a, b) => actionPriority(a) - actionPriority(b));
+  // Keep the pager index valid as actions are approved/dismissed or added.
+  const safePage = Math.min(actionPage, Math.max(0, sortedPending.length - 1));
+  const currentAction = sortedPending[safePage];
 
   const activeMeds = state.ledger.filter((m) => m.ownership !== "retired");
   const retiredMeds = state.ledger.filter((m) => m.ownership === "retired");
@@ -284,28 +288,60 @@ export default function App({ onBackToChart }) {
           </div>
 
           <div className="panel actions-panel">
-            <div className="panel-title">Recommended actions {pendingActions.length > 0 && `(${pendingActions.length} pending)`}</div>
-            {pendingActions.length === 0 && decidedActions.length === 0 && (
+            <div className="panel-title">
+              Recommended actions
+              {sortedPending.length > 0 && <span className="count-chip">{sortedPending.length} pending</span>}
+              {sortedPending.length > 1 && (
+                <span className="action-pager">
+                  <button
+                    className="pager-btn"
+                    disabled={safePage === 0}
+                    onClick={() => setActionPage(safePage - 1)}
+                    aria-label="Previous action"
+                  >
+                    ◂
+                  </button>
+                  <span className="pager-count">{safePage + 1} of {sortedPending.length}</span>
+                  <button
+                    className="pager-btn"
+                    disabled={safePage === sortedPending.length - 1}
+                    onClick={() => setActionPage(safePage + 1)}
+                    aria-label="Next action"
+                  >
+                    ▸
+                  </button>
+                </span>
+              )}
+            </div>
+            {sortedPending.length === 0 && decidedActions.length === 0 && (
               <div className="empty">No actions pending. Ingest a consult note to generate recommendations.</div>
             )}
-            {sortedPending.map((a) => (
+            {currentAction && (
               <ActionCard
-                key={a.id}
-                action={a}
-                editing={editing?.actionId === a.id ? editing : null}
-                onStartEdit={() => setEditing({ actionId: a.id, body: a.body })}
-                onEditChange={(body) => setEditing({ actionId: a.id, body })}
-                onApprove={() => decide(a.id, "approve", editing?.actionId === a.id ? editing.body : undefined)}
-                onDismiss={() => decide(a.id, "dismiss")}
+                key={currentAction.id}
+                action={currentAction}
+                editing={editing?.actionId === currentAction.id ? editing : null}
+                onStartEdit={() => setEditing({ actionId: currentAction.id, body: currentAction.body })}
+                onEditChange={(body) => setEditing({ actionId: currentAction.id, body })}
+                onApprove={() => decide(currentAction.id, "approve", editing?.actionId === currentAction.id ? editing.body : undefined)}
+                onDismiss={() => decide(currentAction.id, "dismiss")}
               />
-            ))}
-            {decidedActions.map((a) => (
-              <div className="action-card action-decided" key={a.id}>
-                <span className={`action-type ${a.type}`}>{a.type.replaceAll("_", " ")}</span>{" "}
-                <span className={`action-status-tag ${a.status}`}>{a.status}</span>
-                <div className="action-subject">{a.subject}</div>
-              </div>
-            ))}
+            )}
+            {decidedActions.length > 0 && (
+              <details className="decided-fold">
+                <summary>
+                  ✓ {decidedActions.filter((a) => a.status === "approved").length} approved
+                  {" · "}{decidedActions.filter((a) => a.status === "dismissed").length} dismissed
+                </summary>
+                {decidedActions.map((a) => (
+                  <div className="action-card action-decided" key={a.id}>
+                    <span className={`action-type ${a.type}`}>{ACTION_TYPE_LABEL[a.type] || a.type}</span>{" "}
+                    <span className={`action-status-tag ${a.status}`}>{a.status}</span>
+                    <div className="action-subject">{a.subject}</div>
+                  </div>
+                ))}
+              </details>
+            )}
           </div>
         </div>
       </div>
@@ -485,7 +521,8 @@ function FlagGroup({ flags }) {
 }
 
 function ActionCard({ action, editing, onStartEdit, onEditChange, onApprove, onDismiss }) {
-  const [showBody, setShowBody] = useState(false);
+  // Only one action is visible at a time (pager), so show its draft by default.
+  const [showBody, setShowBody] = useState(true);
   const expanded = showBody || !!editing;
   return (
     <div className={`action-card ${expanded ? "expanded" : ""}`}>
