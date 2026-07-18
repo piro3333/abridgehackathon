@@ -1,0 +1,15 @@
+{
+  "name": "ownership-ledger-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "cli": "node cli.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.112.3",
+    "cors": "^2.8.6",
+    "express": "^4.22.2"
+  }
+}
